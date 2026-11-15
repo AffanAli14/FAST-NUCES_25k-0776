@@ -14,6 +14,9 @@ Project root (all paths below are relative to it):
 | Current status / what is next | [docs/PROGRESS.md](docs/PROGRESS.md) |
 | Phase 1 (data pipeline) verification and known gaps | [docs/PHASE1_REVIEW.md](docs/PHASE1_REVIEW.md) |
 | RFM metric, scoring and segment rules | [docs/RFM_SPEC.md](docs/RFM_SPEC.md) |
+| Folders, modules, data flow, contracts, tests | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
+| Every raw column, known data issues, planted patterns | [docs/DATA_DICTIONARY.md](docs/DATA_DICTIONARY.md) |
+| Merging branches, plugging in modules, final test checklist | [docs/INTEGRATION_GUIDE.md](docs/INTEGRATION_GUIDE.md) |
 | Original proposal (source of truth for scope) | `docs/PAI_project-documentation.docx` |
 | Setup + dataset generation | [README.md](README.md) |
 

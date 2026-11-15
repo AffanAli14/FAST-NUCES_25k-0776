@@ -1,7 +1,7 @@
 # Project Plan — Customer Segmentation and Retention Analysis Using RFM
 
 Source of truth for scope: `docs/PAI_project-documentation.docx` (proposal, submitted 20 Oct 2026). This file breaks it into buildable work.
-Status of each task lives in [PROGRESS.md](PROGRESS.md).
+Status of each task lives in [PROGRESS.md](PROGRESS.md). Technical structure: [ARCHITECTURE.md](ARCHITECTURE.md). Merging: [INTEGRATION_GUIDE.md](INTEGRATION_GUIDE.md).
 
 ## 1. Goal in one paragraph
 
@@ -51,7 +51,7 @@ Phase 7  Integration tests, docs, demo (all) tests/
 | `src/reporting.py` | `ReportBuilder`: `plot()`, `export_csv()`, `write_summary()` | Rafay | todo |
 | `src/cli.py` + `main.py` | `RFMCli` menu, `PipelineContext`, `--batch` / `--settings` | Osman | ✅ done |
 | `src/api.py` | Flask read-only: `/health`, `/summary`, `/segments`, `/segments/<name>/customers`, `/customers/<id>` | Osman | ✅ done |
-| `tests/` | data-quality (Affan), RFM unit + integration (Osman), evaluation (Rafay) | all | todo |
+| `tests/` | data-quality (Affan) ⏳, RFM unit + CLI + API + integration + module contracts (Osman) ✅, evaluation (Rafay) ⏳ | all | Osman's part done |
 | `notebooks/03_rfm_analysis.ipynb` | RFM walkthrough using `src/rfm_analysis.py` | Osman | ✅ done |
 
 ## 5. Interfaces between owners
@@ -91,13 +91,13 @@ If a different module name is used, only the `OPTIONAL_STEPS` table at the top o
 |---|---|---|---|---|
 | 1 | Files load offline; schema & duplicate audit pass | 21–27 Oct | Affan | ✅ done (see review) |
 | 2 | RFM scores & segments; NLP prototype; baseline clustering | 28 Oct–3 Nov | Osman | ✅ RFM part done 15 Nov (late); NLP + clustering pending |
-| 3 | Two models compared; text profiles, charts, exports end to end | 4–10 Nov | Rafay | ⚠️ not started |
-| 4 | Edge-case tests; offline demo; local API; draft report | 11–16 Nov | all | ⚠️ not started |
-| 5 | Final integration, docs, cleanup, reproducible demo | 17 Nov | all | — |
+| 3 | Two models compared; text profiles, charts, exports end to end | 4–10 Nov | Rafay | ⚠️ not started (inputs ready on `rfm`) |
+| 4 | Edge-case tests; offline demo; local API; draft report | 11–16 Nov | all | 🔄 Osman's part done (edge-case tests, offline CLI demo, local API); report pending |
+| 5 | Final integration, docs, cleanup, reproducible demo | 17 Nov | all | ⏳ Rafay leads integration — see INTEGRATION_GUIDE |
 
-**The schedule is compressed.** RFM is on the critical path: clustering, NLP-per-segment, reporting and the API all consume `customer_rfm.csv`. Recommended order for Osman: RFM engine → output CSV (unblocks Rafay/Affan) → CLI → tests → API.
+**The schedule is compressed.** RFM was on the critical path; it is now done, so clustering, NLP-per-segment and reporting can proceed in parallel.
 
-## 7. Osman's task breakdown (branch `rfm`)
+## 7. Osman's task breakdown (branch `rfm`) — all done 2026-11-15
 
 | ID | Task | Depends on | Done when |
 |---|---|---|---|
@@ -110,5 +110,5 @@ If a different module name is used, only the `OPTIONAL_STEPS` table at the top o
 | O7 | `config/settings.json` loader + exceptions | O2 | No hard-coded paths in CLI/API |
 | O8 | `src/cli.py` + `main.py` menu | O4, later Rafay/Affan modules | Full pipeline from one menu |
 | O9 | `src/api.py` Flask read-only + CLI fallback | O4 | Endpoints return JSON offline |
-| O10 | `tests/test_integration.py` — raw CSV → exports | all modules | pytest green |
-| O11 | Update PROGRESS / RFM_SPEC; push `rfm` only | — | — |
+| O10 | `tests/test_integration.py` — generator → Phase 1 → RFM → CLI → API; `tests/test_module_contracts.py` for teammates' hooks | O9 | pytest green; teammates' modules checked automatically once merged |
+| O11 | Architecture, data dictionary, integration guide; update PROGRESS / RFM_SPEC; push `rfm` only | O10 | docs complete; Osman pushes `rfm` |
