@@ -48,7 +48,27 @@ Also stored: `rfm_code` (e.g. `"545"`) and `rfm_total` (R+F+M, 3–15).
 | 5 | Inactive | R ≤ 2 | Low-cost re-engagement, or let go |
 | 6 | Needs Attention | everything else | Targeted category offers |
 
-Segment counts will be filled in here once `src/rfm_analysis.py` runs; if any segment holds < 3% or > 40% of customers, thresholds are revisited and the change is logged below.
+Guard rail: if any segment holds < 3% or > 40% of customers, thresholds are revisited and the change is logged below.
+
+**Results on the generated dataset (2026-11-15, `python -m src.rfm_analysis`)** — all within the guard rail, no threshold changes:
+
+| Segment | Customers | % customers | Revenue | % revenue | Mean R (days) | Mean F | Mean M |
+|---|---|---|---|---|---|---|---|
+| Champions | 364 | 20.22 | 651,036.74 | 58.68 | 44.5 | 12.3 | 1,788.56 |
+| Loyal | 144 | 8.00 | 132,407.63 | 11.93 | 149.7 | 7.1 | 919.50 |
+| New | 246 | 13.67 | 36,485.23 | 3.29 | 59.0 | 1.0 | 148.31 |
+| At Risk | 185 | 10.28 | 118,531.92 | 10.68 | 323.4 | 4.6 | 640.71 |
+| Inactive | 495 | 27.50 | 85,088.77 | 7.67 | 414.1 | 1.2 | 171.90 |
+| Needs Attention | 266 | 14.78 | 85,885.63 | 7.74 | 146.9 | 2.1 | 322.88 |
+| No Qualifying Purchase | 100 | 5.56 | 0.00 | 0.00 | — | 0 | 0.00 |
+| **Total** | **1,800** | 100 | **1,109,435.92** | 100 | | | |
+
+Verified: revenue and order totals reconcile with `prepare_rfm_orders` (1,109,435.92 / 7,784 orders); R and M groups hold exactly 340 customers each; an independent re-implementation of the rules gives 0 mismatches; output is byte-identical across runs.
+
+## 4a. Implementation
+
+`src/rfm_analysis.py` → `RFMAnalyzer(snapshot_date, frequency_bins, score_groups)` with `calculate() → score() → assign_segments()` (or `run()`), `summary()`, `get_customer(id)`, `export(dir)`; `RFMAnalyzer.from_settings(load_settings())`. Settings live in `config/settings.json`, loaded by `src/config.py`.
+Quintiles are computed as `ceil(rank × 5 / n)` (equivalent to `qcut` on ranks, but also valid when fewer than 5 customers are present).
 
 ## 5. Output contract (consumed by clustering, NLP, reporting, CLI and API)
 

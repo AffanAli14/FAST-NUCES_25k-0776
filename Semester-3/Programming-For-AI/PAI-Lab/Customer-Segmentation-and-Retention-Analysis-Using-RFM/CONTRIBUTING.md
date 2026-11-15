@@ -47,6 +47,7 @@ If a protected file needs a change, write it up in [docs/PROGRESS.md](docs/PROGR
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe scripts\make_rich_dataset.py          # once
+.\.venv\Scripts\python.exe -m src.rfm_analysis                    # RFM -> outputs/rfm/
 .\.venv\Scripts\python.exe -m pytest -q                            # once tests/ exists
 ```
 

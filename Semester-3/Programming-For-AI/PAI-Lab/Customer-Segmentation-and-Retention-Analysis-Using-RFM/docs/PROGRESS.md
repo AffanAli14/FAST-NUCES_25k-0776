@@ -8,9 +8,9 @@ Legend: ✅ done · 🔄 in progress · ⏳ todo · ⛔ blocked · ❓ needs dec
 | Phase | Owner | Branch | Status |
 |---|---|---|---|
 | 1 Data pipeline | Affan | `feature/affan-data-ingestion` | ✅ core done — gaps G1–G9 open ([review](PHASE1_REVIEW.md)) |
-| 2 RFM engine | Osman | `rfm` | 🔄 spec agreed, Phase A in progress |
-| 3 Clustering | Rafay | — | ⏳ waits on `customer_rfm.csv` |
-| 4 NLP profiles | Affan | — | ⏳ waits on `customer_rfm.csv` |
+| 2 RFM engine | Osman | `rfm` | ✅ Phase A done — `outputs/rfm/customer_rfm.csv` available; tests (Phase B) next |
+| 3 Clustering | Rafay | — | ⏳ unblocked: run `python -m src.rfm_analysis` on `rfm` for input |
+| 4 NLP profiles | Affan | — | ⏳ unblocked: segment labels in `customer_rfm.csv` |
 | 5 Reporting | Rafay | — | ⏳ |
 | 6 CLI + API | Osman | `rfm` | ⏳ |
 | 7 Integration, docs, demo | all | — | ⏳ |
@@ -24,12 +24,12 @@ Legend: ✅ done · 🔄 in progress · ⏳ todo · ⛔ blocked · ❓ needs dec
 | — | Verify Phase 1 | ✅ 2026-11-15 |
 | — | Project docs (CONTRIBUTING, PLAN, PROGRESS, PHASE1_REVIEW, RFM_SPEC) | ✅ 2026-11-15 |
 | O1 | Agree RFM spec | ✅ 2026-11-15 |
-| O2 | `RFMAnalyzer.calculate()` | ⏳ |
-| O3 | `score()` + `assign_segments()` | ⏳ |
-| O4 | Export `outputs/rfm/*.csv` | ⏳ |
+| O2 | `RFMAnalyzer.calculate()` | ✅ 2026-11-15 |
+| O3 | `score()` + `assign_segments()` | ✅ 2026-11-15 — counts in RFM_SPEC §4 |
+| O4 | Export `outputs/rfm/*.csv` | ✅ 2026-11-15 |
 | O5 | RFM unit tests | ⏳ |
 | O6 | Notebook 03 | ⏳ |
-| O7 | Settings JSON | ⏳ |
+| O7 | Settings JSON | ✅ 2026-11-15 — `config/settings.json`, `src/config.py` |
 | O8 | CLI menu + `main.py` | ⏳ |
 | O9 | Flask read-only API | ⏳ |
 | O10 | Integration tests | ⏳ |
@@ -54,5 +54,7 @@ Legend: ✅ done · 🔄 in progress · ⏳ todo · ⛔ blocked · ❓ needs dec
 
 ## Log
 
+- **2026-11-15** — Osman: Phase A — `src/rfm_analysis.py` (RFMAnalyzer), `src/config.py`, `config/settings.json`. 1,800 customers scored; 7 segments all within 3–40%; totals reconcile; deterministic.
+- **2026-11-15** — Osman: Step 0 — `.gitignore` (data, outputs, venv), flask + pytest pinned, docs + proposal committed.
 - **2026-11-15** — Osman: created `rfm` from `eb18928`. Verified Phase 1 in a clean 3.12 venv (`(7784, 4)` reproduced). Wrote CONTRIBUTING.md, PROJECT_PLAN, PROGRESS, PHASE1_REVIEW, RFM_SPEC draft.
 - **≤ 2026-11-14** — Affan: Phase 1 ingestion, validation, notebooks 01–02, generator overwrite guard, pinned requirements, README setup.

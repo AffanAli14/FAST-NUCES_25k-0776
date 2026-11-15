@@ -1,0 +1,12 @@
+{
+    "snapshot_date": "2026-10-01",
+    "random_state": 42,
+    "paths": {
+        "raw_data": "data/raw",
+        "rfm_output": "outputs/rfm"
+    },
+    "rfm": {
+        "score_groups": 5,
+        "frequency_bins": [1, 2, 3, 5, 9]
+    }
+}

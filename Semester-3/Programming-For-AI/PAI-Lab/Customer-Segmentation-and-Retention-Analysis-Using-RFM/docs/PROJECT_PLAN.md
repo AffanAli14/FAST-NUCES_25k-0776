@@ -44,8 +44,8 @@ Phase 7  Integration tests, docs, demo (all) tests/
 | `src/data_ingestion.py` | `load_project_data()` (→ `DataLoader.load()`) | Affan | exists |
 | `src/data_validation.py` | `clean_order_headers`, `validate_order_headers`, `prepare_rfm_orders` | Affan | exists |
 | `src/customer_cleaning.py` *(suggested)* | customer demographics + city cleaning | Affan | missing (G2, G3) |
-| `src/rfm_analysis.py` | `RFMAnalyzer(snapshot_date, thresholds)`: `calculate()`, `score()`, `assign_segments()`, `summary()` | Osman | todo |
-| `config/settings.json` *(suggested)* | snapshot date, paths, F thresholds, seeds | Osman | todo |
+| `src/rfm_analysis.py` | `RFMAnalyzer(snapshot_date, frequency_bins, score_groups)`: `calculate()`, `score()`, `assign_segments()`, `run()`, `summary()`, `get_customer()`, `export()`; `build_rfm()` | Osman | ✅ done |
+| `config/settings.json` + `src/config.py` | snapshot date, paths, F bands, seed; `load_settings()` | Osman | ✅ done |
 | `src/clustering.py` | `BaseSegmenter` → `KMeansSegmenter`, `AgglomerativeSegmenter`: `fit_predict()`, `evaluate()` | Rafay | todo |
 | `src/text_profiler.py` | `TextProfiler`: `preprocess()`, `fit_transform()`, `top_terms()` | Affan | todo |
 | `src/reporting.py` | `ReportBuilder`: `plot()`, `export_csv()`, `write_summary()` | Rafay | todo |
@@ -66,7 +66,7 @@ Phase 7  Integration tests, docs, demo (all) tests/
 | # | Milestone | Target | Coordinator | State on 2026-11-15 |
 |---|---|---|---|---|
 | 1 | Files load offline; schema & duplicate audit pass | 21–27 Oct | Affan | ✅ done (see review) |
-| 2 | RFM scores & segments; NLP prototype; baseline clustering | 28 Oct–3 Nov | Osman | ⚠️ not started — **behind** |
+| 2 | RFM scores & segments; NLP prototype; baseline clustering | 28 Oct–3 Nov | Osman | ✅ RFM part done 15 Nov (late); NLP + clustering pending |
 | 3 | Two models compared; text profiles, charts, exports end to end | 4–10 Nov | Rafay | ⚠️ not started |
 | 4 | Edge-case tests; offline demo; local API; draft report | 11–16 Nov | all | ⚠️ not started |
 | 5 | Final integration, docs, cleanup, reproducible demo | 17 Nov | all | — |
