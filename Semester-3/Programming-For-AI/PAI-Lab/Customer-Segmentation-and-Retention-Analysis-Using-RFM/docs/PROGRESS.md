@@ -8,11 +8,11 @@ Legend: ✅ done · 🔄 in progress · ⏳ todo · ⛔ blocked · ❓ needs dec
 | Phase | Owner | Branch | Status |
 |---|---|---|---|
 | 1 Data pipeline | Affan | `feature/affan-data-ingestion` | ✅ core done — gaps open ([review](PHASE1_REVIEW.md)) |
-| 2 RFM engine | Osman | `rfm` | ✅ done — engine, spec, tests, notebook 03 |
-| 3 Clustering | Rafay | `feature/rafay-clustering-reporting` | ✅ done — K-Means k=4 chosen ([RESULTS](RESULTS.md)) |
+| 2 RFM engine | Osman | `rfm` | ✅ done · pushed to `origin/rfm` (`9a814c4`) — engine, spec, tests, notebook 03 |
+| 3 Clustering | Rafay | `feature/rafay-clustering-reporting` | ✅ done · pushed (`816063a`) — K-Means k=4 chosen ([RESULTS](RESULTS.md)) |
 | 4 NLP profiles | Affan | — | ⏳ unblocked — join verified by `test_nlp_input_join_is_complete` |
-| 5 Reporting | Rafay | `feature/rafay-clustering-reporting` | ✅ done — 6 charts, CSVs, text summary |
-| 6 CLI + API | Osman | `rfm` | ✅ done — menu with slots for 7–9, read-only API |
+| 5 Reporting | Rafay | `feature/rafay-clustering-reporting` | ✅ done · pushed (`816063a`) — 6 charts, CSVs, text summary |
+| 6 CLI + API | Osman | `rfm` | ✅ done · pushed to `origin/rfm` — menu with slots for 7–9, read-only API |
 | 7 Integration, docs, demo | team | `main` | ⏳ — follow [INTEGRATION_GUIDE.md](INTEGRATION_GUIDE.md) |
 
 ## Osman — `rfm` branch tasks (complete)
@@ -33,13 +33,13 @@ Legend: ✅ done · 🔄 in progress · ⏳ todo · ⛔ blocked · ❓ needs dec
 | O8 | CLI menu + `main.py` | ✅ 2026-11-15 — `src/cli.py`; plug-in hook in PLAN §5.1 |
 | O9 | Flask read-only API | ✅ 2026-11-15 — `src/api.py`, checked over real HTTP |
 | O10 | Integration tests | ✅ 2026-11-15 — `tests/test_integration.py`, `tests/test_module_contracts.py` |
-| O11 | Architecture, data dictionary, integration guide; push `rfm` | ✅ docs 2026-11-15 · push: Osman |
+| O11 | Architecture, data dictionary, integration guide; push `rfm` | ✅ 2026-11-15 — pushed to `origin/rfm` (`9a814c4`) |
 
 Test suite at hand-off: **110 passed, 3 skipped** (the skips are teammates' modules not on this branch yet).
 
 ## Rafay — `feature/rafay-clustering-reporting` tasks (complete)
 
-Branched from `rfm` (`efb3cc0`). Work done for Rafay during his emergency, pushed via his account as agreed with the instructor.
+Branched from `rfm` (`9a814c4`). Work done for Rafay during his emergency, pushed via his account as agreed with the instructor — on `origin/feature/rafay-clustering-reporting` at `816063a` (2026-11-15).
 
 | Task | Status |
 |---|---|
@@ -74,6 +74,8 @@ Test suite on this branch: **145 passed, 1 skipped** (the skip is Affan's text p
 | D4 | CLI plug-in hook `run_from_cli(context)` and module names (PLAN §5.1) | confirm / propose other | ✅ used by clustering + reporting; Affan to use for text profiler |
 
 ## Log
+
+- **2026-11-15** — Both branches on GitHub: `rfm` (`9a814c4`, Osman's account) and `feature/rafay-clustering-reporting` (`816063a`, Rafay's account). Remaining: Affan's NLP module + Phase 1 gaps, then merge into `main` (INTEGRATION_GUIDE §2), report and demo.
 
 - **2026-11-15** — Rafay (`feature/rafay-clustering-reporting`): clustering comparison (K-Means vs Ward, k 3–8, silhouette + subsample stability → K-Means k=4, silhouette 0.395, ARI 0.98), report with 6 charts + CSVs + summary, evaluation and real-data tests, RESULTS.md. Settings gained a `clustering` section.
 
