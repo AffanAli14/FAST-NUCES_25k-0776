@@ -16,6 +16,7 @@ Project root (all paths below are relative to it):
 | RFM metric, scoring and segment rules | [docs/RFM_SPEC.md](docs/RFM_SPEC.md) |
 | Folders, modules, data flow, contracts, tests | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
 | Every raw column, known data issues, planted patterns | [docs/DATA_DICTIONARY.md](docs/DATA_DICTIONARY.md) |
+| Clustering comparison and report results | [docs/RESULTS.md](docs/RESULTS.md) |
 | Merging branches, plugging in modules, final test checklist | [docs/INTEGRATION_GUIDE.md](docs/INTEGRATION_GUIDE.md) |
 | Original proposal (source of truth for scope) | `docs/PAI_project-documentation.docx` |
 | Setup + dataset generation | [README.md](README.md) |
@@ -27,7 +28,7 @@ Project root (all paths below are relative to it):
 | `main` | team | Do not commit, merge or push to it from a feature branch session. |
 | `feature/affan-data-ingestion` | Affan Ali | Phase 1. Do not commit to it unless you are Affan. |
 | `rfm` | Muhammad Osman Abbasi | RFM, CLI, local API, integration tests. Branched from Affan's tip `eb18928`. Push only `rfm`. |
-| (future) Rafay's branch | Abdul Rafay | Clustering, charts, exports. |
+| `feature/rafay-clustering-reporting` | Abdur Rafay Ahmed | Clustering, charts, report. Branched from `rfm`. |
 
 **Protected files** — do not modify, overwrite or delete unless you own them:
 `scripts/make_rich_dataset.py`, `src/data_ingestion.py`, `src/data_validation.py`, `README.md`, `notebooks/01_*`, `notebooks/02_*` (Affan).

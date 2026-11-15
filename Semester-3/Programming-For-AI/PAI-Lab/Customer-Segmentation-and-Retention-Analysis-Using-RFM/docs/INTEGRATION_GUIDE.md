@@ -10,7 +10,7 @@ Written 2026-11-15 when Osman's `rfm` branch was complete. Architecture: [ARCHIT
 | `main` | `e4fb81d` | project skeleton + unrelated COAL-Lab Pacman PR | — |
 | `feature/affan-data-ingestion` | `eb18928` | Phase 1: generator, `data_ingestion.py`, `data_validation.py`, notebooks 01–02, README, requirements | **no** |
 | `rfm` | see `git log rfm` | **all of Affan's branch** (it starts at `eb18928`) + RFM engine, settings, CLI, API, tests, docs | no |
-| Rafay's branch | — | clustering, reporting | not created yet |
+| `feature/rafay-clustering-reporting` | see `git log` | everything in `rfm` + clustering, reporting, their tests, RESULTS.md | no |
 
 Checked with `git merge-tree` (dry run): `rfm → main` and `feature/affan-data-ingestion → main` both merge **without conflicts**; `main` only changed files outside this project since the branches split (`6cd1444`).
 
@@ -21,7 +21,7 @@ Because `rfm` contains Affan's commits, a PR from `rfm` to `main` will also list
 ```
 1. feature/affan-data-ingestion → main     (Phase 1)
 2. rfm                          → main     (RFM, CLI, API; now only Osman's commits in the diff)
-3. Rafay's branch               → main     (start it from main after step 2, or merge main into it)
+3. `feature/rafay-clustering-reporting` → main  (built on `rfm`, so after step 2 its diff shows only Rafay's commits)
 4. Affan's NLP branch           → main
 5. Final integration commit on main: README update, run full tests, demo
 ```
@@ -106,8 +106,6 @@ From [PHASE1_REVIEW.md](PHASE1_REVIEW.md) and [PROGRESS.md](PROGRESS.md):
 | G12 | notebooks 01–02 committed with outputs showing customer IDs/names | Affan | data terms (proposal §5) |
 | D3 | who merges into `main` and when | team | — |
 | D4 | confirm `run_from_cli(context)` hook + module names | Rafay, Affan | menu options 7–9 |
-| — | proposal §3.1 `BaseSegmenter` → `KMeansSegmenter` / `AgglomerativeSegmenter` (inheritance + polymorphism) | Rafay | OOP marks |
-| — | evaluation tests and results docs (proposal §7) | Rafay | testing marks |
 
 ## 7. Suggested README additions (for the README owner after merging)
 
