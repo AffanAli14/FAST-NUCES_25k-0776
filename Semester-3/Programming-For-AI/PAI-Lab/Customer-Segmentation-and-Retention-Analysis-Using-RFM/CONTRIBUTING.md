@@ -48,8 +48,10 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe scripts\make_rich_dataset.py          # once
 .\.venv\Scripts\python.exe -m src.rfm_analysis                    # RFM -> outputs/rfm/
-.\.venv\Scripts\python.exe -m pytest -q                            # once tests/ exists
+.\.venv\Scripts\python.exe -m pytest -q                            # unit tests, no real data needed
 ```
+
+**Drive E only (team member's machine rule):** install nothing outside the project. The venv's `pip.ini` disables the pip cache; pytest temp files go to `.pytest_tmp/` (see `pytest.ini`). When running Jupyter headless, set `JUPYTER_RUNTIME_DIR`, `JUPYTER_DATA_DIR`, `JUPYTER_CONFIG_DIR`, `IPYTHONDIR` to folders under `.venv/jupyter/`.
 
 Phase 1 smoke check (expected `(7784, 4)`):
 
@@ -60,6 +62,8 @@ Phase 1 smoke check (expected `(7784, 4)`):
 ## 5. Code conventions
 
 - Functions/classes live in `src/`; notebooks only call into `src/` and show results.
+- Commit notebooks **without outputs** (outputs show customer identifiers, which the data terms keep out of the repo).
+- Tests use small hand-built fixtures in `tests/conftest.py`, never the real dataset.
 - One module per owner area (see PROJECT_PLAN §4). New files are preferred over editing someone else's.
 - Raise `ValueError` / `FileNotFoundError` with a clear message on bad input; never silently drop rows without counting them.
 - Outputs go under `outputs/<area>/` (e.g. `outputs/rfm/`).

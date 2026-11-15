@@ -52,7 +52,7 @@ Phase 7  Integration tests, docs, demo (all) tests/
 | `src/cli.py` + `main.py` | menu loop, calls the pipeline | Osman | todo |
 | `src/api.py` | Flask read-only: `/segments`, `/customers/<id>`, `/summary` | Osman | todo |
 | `tests/` | data-quality (Affan), RFM unit + integration (Osman), evaluation (Rafay) | all | todo |
-| `notebooks/03_rfm_analysis.ipynb` | RFM walkthrough using `src/rfm_analysis.py` | Osman | todo |
+| `notebooks/03_rfm_analysis.ipynb` | RFM walkthrough using `src/rfm_analysis.py` | Osman | ✅ done |
 
 ## 5. Interfaces between owners
 

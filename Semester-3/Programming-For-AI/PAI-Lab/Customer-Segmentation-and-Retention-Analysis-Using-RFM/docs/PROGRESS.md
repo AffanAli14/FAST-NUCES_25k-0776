@@ -8,7 +8,7 @@ Legend: ✅ done · 🔄 in progress · ⏳ todo · ⛔ blocked · ❓ needs dec
 | Phase | Owner | Branch | Status |
 |---|---|---|---|
 | 1 Data pipeline | Affan | `feature/affan-data-ingestion` | ✅ core done — gaps G1–G9 open ([review](PHASE1_REVIEW.md)) |
-| 2 RFM engine | Osman | `rfm` | ✅ Phase A done — `outputs/rfm/customer_rfm.csv` available; tests (Phase B) next |
+| 2 RFM engine | Osman | `rfm` | ✅ Phases A–B done — engine, 61 passing tests, notebook 03 |
 | 3 Clustering | Rafay | — | ⏳ unblocked: run `python -m src.rfm_analysis` on `rfm` for input |
 | 4 NLP profiles | Affan | — | ⏳ unblocked: segment labels in `customer_rfm.csv` |
 | 5 Reporting | Rafay | — | ⏳ |
@@ -27,8 +27,8 @@ Legend: ✅ done · 🔄 in progress · ⏳ todo · ⛔ blocked · ❓ needs dec
 | O2 | `RFMAnalyzer.calculate()` | ✅ 2026-11-15 |
 | O3 | `score()` + `assign_segments()` | ✅ 2026-11-15 — counts in RFM_SPEC §4 |
 | O4 | Export `outputs/rfm/*.csv` | ✅ 2026-11-15 |
-| O5 | RFM unit tests | ⏳ |
-| O6 | Notebook 03 | ⏳ |
+| O5 | RFM unit tests | ✅ 2026-11-15 — `tests/test_rfm_analysis.py`, `tests/test_config.py` |
+| O6 | Notebook 03 | ✅ 2026-11-15 — executes cleanly; committed without outputs |
 | O7 | Settings JSON | ✅ 2026-11-15 — `config/settings.json`, `src/config.py` |
 | O8 | CLI menu + `main.py` | ⏳ |
 | O9 | Flask read-only API | ⏳ |
@@ -43,6 +43,7 @@ Legend: ✅ done · 🔄 in progress · ⏳ todo · ⛔ blocked · ❓ needs dec
 | R3 | Affan | `DataLoader` class + data-quality tests (G4, G6) | open |
 | R4 | team | Add `flask` and `pytest` to `requirements.txt` (needed by API and tests) | ✅ done on `rfm`: flask 3.1.3, pytest 9.2.0 |
 | R5 | Affan | Correct order count (8,786) and repo URL in proposal/README (G9) | open |
+| R6 | Affan | Clear outputs of notebooks 01–02 before they reach `main` — they show customer IDs/names (G12) | open |
 
 ## Open decisions
 
@@ -53,6 +54,8 @@ Legend: ✅ done · 🔄 in progress · ⏳ todo · ⛔ blocked · ❓ needs dec
 | D3 | How do branches get combined at the end? | each owner opens PR to `main` / leader merges | — |
 
 ## Log
+
+- **2026-11-15** — Osman: Phase B — 61 unit tests (hand-checked fixtures: ties, single buyer, no-purchase, snapshot-day order, every segment rule and precedence, all 125 score combinations, config errors). Extracted `label_segments()` for direct rule testing (outputs unchanged). Notebook 03 added. pytest temp files kept on E (`.pytest_tmp/`).
 
 - **2026-11-15** — Osman: Phase A — `src/rfm_analysis.py` (RFMAnalyzer), `src/config.py`, `config/settings.json`. 1,800 customers scored; 7 segments all within 3–40%; totals reconcile; deterministic.
 - **2026-11-15** — Osman: Step 0 — `.gitignore` (data, outputs, venv), flask + pytest pinned, docs + proposal committed.

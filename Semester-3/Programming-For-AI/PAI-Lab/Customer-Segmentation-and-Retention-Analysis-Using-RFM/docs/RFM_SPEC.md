@@ -22,7 +22,7 @@ Observed on the generated data (1,700 purchasing customers): R 1–728 days (med
 
 ## 3. Scores (1–5, higher = better)
 
-*Decision S1 — Recency and Monetary use quintiles.* Rank customers (ties broken by `customer_id` so results are deterministic), then split into five equal-sized groups with `pd.qcut(rank, 5)`.
+*Decision S1 — Recency and Monetary use quintiles.* Rank customers (ties broken by `customer_id` so results are deterministic: among tied customers the smaller ID gets the lower score), then split into five equal-sized groups with `pd.qcut(rank, 5)`.
 R is reversed: most recent quintile = 5. Approximate edges on current data: R ≤ 48 / 118 / 209 / 357 days; M ≤ 82 / 203 / 496 / 1060.
 
 *Decision S2 — Frequency uses fixed thresholds*, because 45% of customers have F = 1 and quintiles would be undefined:

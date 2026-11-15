@@ -52,6 +52,17 @@ OUTPUT_COLUMNS = [
 ]
 
 
+def label_segments(scored):
+    """Return the segment name for each row of a table with r/f/m_score columns.
+
+    Applies SEGMENT_RULES in order (first match wins); rows matching no rule
+    get FALLBACK_SEGMENT. All rows must be purchasing customers (scores set).
+    """
+    conditions = [rule(scored).to_numpy(dtype=bool) for _, rule, _ in SEGMENT_RULES]
+    names = [name for name, _, _ in SEGMENT_RULES]
+    return np.select(conditions, names, default=FALLBACK_SEGMENT)
+
+
 class RFMAnalyzer:
     """Calculates RFM metrics, scores and segments for every customer."""
 
@@ -163,13 +174,9 @@ class RFMAnalyzer:
         self._require("scored")
         metrics = self._metrics
         buyers = metrics["frequency"] > 0
-        scored = metrics.loc[buyers]
-
-        conditions = [rule(scored).to_numpy(dtype=bool) for _, rule, _ in SEGMENT_RULES]
-        names = [name for name, _, _ in SEGMENT_RULES]
 
         metrics["segment"] = NO_PURCHASE
-        metrics.loc[buyers, "segment"] = np.select(conditions, names, default=FALLBACK_SEGMENT)
+        metrics.loc[buyers, "segment"] = label_segments(metrics.loc[buyers])
 
         self._metrics = metrics[OUTPUT_COLUMNS]
         self._stage = "segmented"

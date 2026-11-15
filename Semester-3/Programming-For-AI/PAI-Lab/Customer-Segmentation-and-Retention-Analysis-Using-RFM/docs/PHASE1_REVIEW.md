@@ -49,6 +49,7 @@ Some items the proposal assigns to the data pipeline are not yet in `src/` (see 
 | G7 | `order_items`/`products` checks (orphans, line-total reconciliation) are notebook-only. Needed by NLP later. | Low | Affan |
 | G8 | Generator emits a `Pandas4Warning` (`Timestamp.dayofweek`). Harmless. | Low | — |
 | G9 | Proposal says "8,816 order rows"; actual is **8,786** (8,756 unique + 30 duplicates). Proposal repo URL points to `.../PAI-Lab/Project`, which does not exist. | Low — doc fix | Affan |
+| G12 | Notebooks 01 and 02 are committed **with outputs** that show ~120 customer IDs and names. The proposal (§5) says customer identifiers stay out of the public repository. Clearing outputs before commit fixes it. | Medium (data terms) | Affan |
 | G10 | Discount audit found 15 orders where `discount_amount` differs from `subtotal × pct` by 0.01 (rounding). RFM uses the recorded amount — correct per README. | None | — |
 | G11 | The flat file's `line_revenue` sums differ from order-level net revenue by ≤ 0.02 per order (per-line rounding). RFM must use `orders`, not the flat file. | None if followed | — |
 
