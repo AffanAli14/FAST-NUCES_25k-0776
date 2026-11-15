@@ -1,1 +1,14 @@
+# Restricted synthetic dataset (academic use only) - never commit
+data/**
+!data/.gitkeep
 
+# Generated results - regenerate locally
+outputs/**
+!outputs/.gitkeep
+
+# Python / tooling
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
