@@ -196,7 +196,10 @@ class RFMCli:
                       f"({module_name}, owner: {owner}).")
             return
         self._ensure_rfm()
-        module = importlib.import_module(module_name)
+        try:
+            module = importlib.import_module(module_name)
+        except ImportError as error:  # e.g. a dependency of the module is missing
+            raise RuntimeError(f"{module_name} could not be loaded: {error}") from error
         entry = getattr(module, "run_from_cli", None)
         if entry is None:
             raise RuntimeError(f"{module_name} has no run_from_cli(context) function")

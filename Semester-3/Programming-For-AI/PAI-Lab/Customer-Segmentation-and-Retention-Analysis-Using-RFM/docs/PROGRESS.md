@@ -12,7 +12,7 @@ Legend: ✅ done · 🔄 in progress · ⏳ todo · ⛔ blocked · ❓ needs dec
 | 3 Clustering | Rafay | — | ⏳ unblocked: run `python -m src.rfm_analysis` on `rfm` for input |
 | 4 NLP profiles | Affan | — | ⏳ unblocked: segment labels in `customer_rfm.csv` |
 | 5 Reporting | Rafay | — | ⏳ |
-| 6 CLI + API | Osman | `rfm` | 🔄 CLI done (Phase C); API next (Phase D) |
+| 6 CLI + API | Osman | `rfm` | ✅ CLI (Phase C) + API (Phase D) done |
 | 7 Integration, docs, demo | all | — | ⏳ |
 
 ## Osman — `rfm` branch tasks
@@ -31,7 +31,7 @@ Legend: ✅ done · 🔄 in progress · ⏳ todo · ⛔ blocked · ❓ needs dec
 | O6 | Notebook 03 | ✅ 2026-11-15 — executes cleanly; committed without outputs |
 | O7 | Settings JSON | ✅ 2026-11-15 — `config/settings.json`, `src/config.py` |
 | O8 | CLI menu + `main.py` | ✅ 2026-11-15 — `src/cli.py`, 19 CLI tests; plug-in hook in PLAN §5.1 |
-| O9 | Flask read-only API | ⏳ |
+| O9 | Flask read-only API | ✅ 2026-11-15 — `src/api.py`, 21 API tests, checked over real HTTP |
 | O10 | Integration tests | ⏳ |
 
 ## Requests to other owners
@@ -55,6 +55,8 @@ Legend: ✅ done · 🔄 in progress · ⏳ todo · ⛔ blocked · ❓ needs dec
 | D4 | CLI plug-in hook `run_from_cli(context)` and module names (PLAN §5.1) | confirm / propose other | Rafay + Affan to confirm |
 
 ## Log
+
+- **2026-11-15** — Osman: Phase D — read-only Flask API on 127.0.0.1 (`/health`, `/summary`, `/segments`, `/segments/<name>/customers`, `/customers/<id>`); JSON errors; 503 until results exist; CLI fallback when Flask is missing. Menu option 10 now live. 101 tests passing.
 
 - **2026-11-15** — Osman: Phase C — menu CLI (`python main.py`, `--batch`, `--settings`): load/validate, RFM, summary + actions, customer lookup, segment listing, export; slots 7–10 for teammates' modules / API via `run_from_cli(context)`. Errors are reported and the menu continues. 80 tests passing; checked by hand on the real dataset.
 

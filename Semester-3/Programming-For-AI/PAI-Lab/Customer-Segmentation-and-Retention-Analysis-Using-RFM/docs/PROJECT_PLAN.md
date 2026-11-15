@@ -50,7 +50,7 @@ Phase 7  Integration tests, docs, demo (all) tests/
 | `src/text_profiler.py` | `TextProfiler`: `preprocess()`, `fit_transform()`, `top_terms()` | Affan | todo |
 | `src/reporting.py` | `ReportBuilder`: `plot()`, `export_csv()`, `write_summary()` | Rafay | todo |
 | `src/cli.py` + `main.py` | `RFMCli` menu, `PipelineContext`, `--batch` / `--settings` | Osman | ✅ done |
-| `src/api.py` | Flask read-only: `/segments`, `/customers/<id>`, `/summary` | Osman | todo |
+| `src/api.py` | Flask read-only: `/health`, `/summary`, `/segments`, `/segments/<name>/customers`, `/customers/<id>` | Osman | ✅ done |
 | `tests/` | data-quality (Affan), RFM unit + integration (Osman), evaluation (Rafay) | all | todo |
 | `notebooks/03_rfm_analysis.ipynb` | RFM walkthrough using `src/rfm_analysis.py` | Osman | ✅ done |
 
