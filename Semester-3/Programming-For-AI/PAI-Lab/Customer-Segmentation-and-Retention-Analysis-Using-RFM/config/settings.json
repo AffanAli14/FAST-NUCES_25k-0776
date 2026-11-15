@@ -9,6 +9,12 @@
         "score_groups": 5,
         "frequency_bins": [1, 2, 3, 5, 9]
     },
+    "clustering": {
+        "k_range": [3, 8],
+        "stability_runs": 10,
+        "subsample_fraction": 0.8,
+        "min_stability": 0.8
+    },
     "api": {
         "host": "127.0.0.1",
         "port": 5000
