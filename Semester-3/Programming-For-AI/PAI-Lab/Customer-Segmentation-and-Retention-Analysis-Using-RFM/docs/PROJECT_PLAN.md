@@ -49,7 +49,7 @@ Phase 7  Integration tests, docs, demo (all) tests/
 | `src/clustering.py` | `BaseSegmenter` → `KMeansSegmenter`, `AgglomerativeSegmenter`: `fit_predict()`, `evaluate()` | Rafay | todo |
 | `src/text_profiler.py` | `TextProfiler`: `preprocess()`, `fit_transform()`, `top_terms()` | Affan | todo |
 | `src/reporting.py` | `ReportBuilder`: `plot()`, `export_csv()`, `write_summary()` | Rafay | todo |
-| `src/cli.py` + `main.py` | menu loop, calls the pipeline | Osman | todo |
+| `src/cli.py` + `main.py` | `RFMCli` menu, `PipelineContext`, `--batch` / `--settings` | Osman | ✅ done |
 | `src/api.py` | Flask read-only: `/segments`, `/customers/<id>`, `/summary` | Osman | todo |
 | `tests/` | data-quality (Affan), RFM unit + integration (Osman), evaluation (Rafay) | all | todo |
 | `notebooks/03_rfm_analysis.ipynb` | RFM walkthrough using `src/rfm_analysis.py` | Osman | ✅ done |
@@ -60,6 +60,30 @@ Phase 7  Integration tests, docs, demo (all) tests/
 - **RFM → everyone:** `outputs/rfm/customer_rfm.csv` and `RFMAnalyzer` in memory. Schema: [RFM_SPEC.md §5](RFM_SPEC.md).
 - **Clustering input:** `recency_days, frequency, monetary` for the 1,700 purchasing customers; `log1p` then `StandardScaler`.
 - **NLP input:** `order_items` ⨝ `products` ⨝ delivered orders ⨝ `customer_rfm.segment` → product names grouped by segment.
+
+### 5.1 CLI plug-in hook — *proposed by Osman, teammates please confirm*
+
+The menu (`python main.py`) already has entries for clustering (7), text profiles (8), report (9) and API (10). Until a module exists on the branch, its entry shows "(not available yet)". To plug in, the module only needs one module-level function:
+
+```python
+# e.g. src/clustering.py (Rafay), src/text_profiler.py (Affan), src/reporting.py (Rafay)
+def run_from_cli(context):
+    """Called by the menu after data is loaded and RFM has run."""
+    rfm = context.customer_rfm          # DataFrame, one row per customer (RFM_SPEC §5)
+    raw = context.data                  # dict: customers, orders, order_items, products
+    orders = context.rfm_orders         # delivered orders (Phase 1 output)
+    settings = context.settings         # config/settings.json, paths resolved
+    context.output("text for the user") # print through the CLI
+```
+
+| Menu | Module name expected | Owner |
+|---|---|---|
+| 7 | `src.clustering` | Rafay |
+| 8 | `src.text_profiler` | Affan |
+| 9 | `src.reporting` | Rafay |
+| 10 | `src.api` | Osman |
+
+If a different module name is used, only the `OPTIONAL_STEPS` table at the top of `src/cli.py` needs to change.
 
 ## 6. Milestones (proposal §8) and where we are
 

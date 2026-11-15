@@ -48,6 +48,7 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe scripts\make_rich_dataset.py          # once
 .\.venv\Scripts\python.exe -m src.rfm_analysis                    # RFM -> outputs/rfm/
+.\.venv\Scripts\python.exe main.py                                 # interactive menu (--batch for non-interactive)
 .\.venv\Scripts\python.exe -m pytest -q                            # unit tests, no real data needed
 ```
 
