@@ -19,3 +19,11 @@ data/processed/*
 
 # Environment variables and secrets
 .env
+
+# Generated results
+outputs/**
+!outputs/.gitkeep
+
+# Testing temporary files
+.pytest_cache/
+.pytest_tmp/
