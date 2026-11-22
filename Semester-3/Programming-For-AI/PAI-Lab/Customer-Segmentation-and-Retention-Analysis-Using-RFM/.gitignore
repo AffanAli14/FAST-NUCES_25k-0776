@@ -1,15 +1,29 @@
-# Restricted synthetic dataset (academic use only) - never commit
-data/**
-!data/.gitkeep
+# Python environments
+.venv/
+venv/
 
-# Generated results - regenerate locally
+# Python temporary files
+__pycache__/
+*.py[cod]
+
+# Jupyter temporary files
+.ipynb_checkpoints/
+
+# Raw datasets
+data/raw/*
+!data/raw/.gitkeep
+
+# Processed datasets
+data/processed/*
+!data/processed/.gitkeep
+
+# Environment variables and secrets
+.env
+
+# Generated results
 outputs/**
 !outputs/.gitkeep
 
-# Python / tooling
-.venv/
-__pycache__/
-*.py[cod]
+# Testing temporary files
 .pytest_cache/
 .pytest_tmp/
-.ipynb_checkpoints/
