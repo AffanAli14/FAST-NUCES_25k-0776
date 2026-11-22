@@ -94,7 +94,7 @@ def season_weight(d):
     # Black Friday / Cyber Monday spike
     bf = {2024: pd.Timestamp("2024-11-29"), 2025: pd.Timestamp("2025-11-28")}.get(d.year)
     if bf is not None and 0 <= (d - bf).days <= 3: w *= 3.5
-    if d.dayofweek >= 5: w *= 1.15
+    if d.day_of_week >= 5: w *= 1.15
     return w
 day_w = np.array([season_weight(d) for d in all_days])
 

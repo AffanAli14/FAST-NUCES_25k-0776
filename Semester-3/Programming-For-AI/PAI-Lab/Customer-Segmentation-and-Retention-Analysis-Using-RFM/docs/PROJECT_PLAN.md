@@ -21,7 +21,7 @@ An offline, menu-driven Python app that loads the synthetic Hearth & Co. CSVs, c
 
 ```
 data/raw/*.csv
-   │  Phase 1  DataLoader  (Affan)           src/data_ingestion.py, src/data_validation.py
+   │  Phase 1  DataLoader  (Affan)           src/data_loader.py (wraps data_ingestion, data_validation, customer_cleaning)
    ▼
 rfm_orders (7784×4) + customers + items + products
    │  Phase 2  RFMAnalyzer  (Osman)           src/rfm_analysis.py
@@ -41,17 +41,18 @@ Phase 7  Integration tests, docs, demo (all) tests/
 
 | File | Class / functions | Owner | Status |
 |---|---|---|---|
-| `src/data_ingestion.py` | `load_project_data()` (→ `DataLoader.load()`) | Affan | exists |
-| `src/data_validation.py` | `clean_order_headers`, `validate_order_headers`, `prepare_rfm_orders` | Affan | exists |
-| `src/customer_cleaning.py` *(suggested)* | customer demographics + city cleaning | Affan | missing (G2, G3) |
+| `src/data_ingestion.py` | `load_project_data()` (used by `DataLoader.load()`) | Affan | ✅ done |
+| `src/data_validation.py` | `clean_order_headers`, `validate_order_headers`, `prepare_rfm_orders` | Affan | ✅ done |
+| `src/data_loader.py` | `DataLoader`: `load()`, `validate()`, `clean()`, `join()`, `run()` | Affan | ✅ done (final fixes) |
+| `src/customer_cleaning.py` | `clean_customers()`: demographics + city cleaning | Affan | ✅ done (final fixes) |
 | `src/rfm_analysis.py` | `RFMAnalyzer(snapshot_date, frequency_bins, score_groups)`: `calculate()`, `score()`, `assign_segments()`, `run()`, `summary()`, `get_customer()`, `export()`; `build_rfm()` | Osman | ✅ done |
 | `config/settings.json` + `src/config.py` | snapshot date, paths, F bands, seed; `load_settings()` | Osman | ✅ done |
 | `src/clustering.py` | `BaseSegmenter` → `KMeansSegmenter`, `AgglomerativeSegmenter`: `fit_predict()`, `evaluate()`; `run_clustering()` | Rafay | ✅ done on `feature/rafay-clustering-reporting` |
-| `src/text_profiler.py` | `TextProfiler`: `preprocess()`, `fit_transform()`, `top_terms()` | Affan | todo |
+| `src/text_profiler.py` | `TextProfiler`: `preprocess()`, `fit_transform()`, `top_terms()`, `distinctive_terms()` | Affan | ✅ done (notebook 05 + final fixes) |
 | `src/reporting.py` | `ReportBuilder`: `plot()`, `export_csv()`, `write_summary()`, `build()` | Rafay | ✅ done on `feature/rafay-clustering-reporting` |
 | `src/cli.py` + `main.py` | `RFMCli` menu, `PipelineContext`, `--batch` / `--settings` | Osman | ✅ done |
 | `src/api.py` | Flask read-only: `/health`, `/summary`, `/segments`, `/segments/<name>/customers`, `/customers/<id>` | Osman | ✅ done |
-| `tests/` | data-quality (Affan) ⏳, RFM unit + CLI + API + integration + module contracts (Osman) ✅, evaluation (Rafay) ✅ | all | Osman's + Rafay's parts done |
+| `tests/` | data-quality and NLP, RFM unit + CLI + API + integration + module contracts, evaluation | all | ✅ 210 tests |
 | `notebooks/03_rfm_analysis.ipynb` | RFM walkthrough using `src/rfm_analysis.py` | Osman | ✅ done |
 
 ## 5. Interfaces between owners
@@ -93,7 +94,7 @@ If a different module name is used, only the `OPTIONAL_STEPS` table at the top o
 | 2 | RFM scores & segments; NLP prototype; baseline clustering | 28 Oct–3 Nov | Osman | ✅ RFM + clustering done; NLP pending |
 | 3 | Two models compared; text profiles, charts, exports end to end | 4–10 Nov | Rafay | ✅ clustering, charts, exports done; text profiles pending (Affan) |
 | 4 | Edge-case tests; offline demo; local API; draft report | 11–16 Nov | all | 🔄 Osman's part done (edge-case tests, offline CLI demo, local API); report pending |
-| 5 | Final integration, docs, cleanup, reproducible demo | 17 Nov | all | ⏳ Rafay leads integration — see INTEGRATION_GUIDE |
+| 5 | Final integration, docs, cleanup, reproducible demo | 17 Nov | all | ✅ merged by Affan; final testing and fixes by Osman (`final-testing-fixes`); demo ⏳ |
 
 **The schedule is compressed.** RFM was on the critical path; it is now done, so clustering, NLP-per-segment and reporting can proceed in parallel.
 
