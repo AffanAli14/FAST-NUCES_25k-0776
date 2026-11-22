@@ -54,6 +54,21 @@ Some items the proposal assigns to the data pipeline are not yet in `src/` (see 
 | G10 | Discount audit found 15 orders where `discount_amount` differs from `subtotal × pct` by 0.01 (rounding). RFM uses the recorded amount — correct per README. | None | — |
 | G11 | The flat file's `line_revenue` sums differ from order-level net revenue by ≤ 0.02 per order (per-line rounding). RFM must use `orders`, not the flat file. | None if followed | — |
 
+## Resolution of the gaps (final testing, 2026-11-22)
+
+| Gap | Status |
+|---|---|
+| G1 `.gitignore` | ✅ filled on `rfm`, extended by Affan |
+| G2, G3 customer cleaning, city names | ✅ `src/customer_cleaning.py` |
+| G4, G5 `DataLoader`, file/column checks | ✅ `src/data_loader.py` |
+| G6 data-quality tests | ✅ `tests/test_customer_cleaning.py`, `tests/test_data_loader.py` |
+| G7 items/products checks | ✅ in `DataLoader.validate()` |
+| G8 generator warning | ✅ `day_of_week`; output byte-for-byte identical |
+| G9 order count, repo URL | ✅ README; the submitted proposal is left unchanged |
+| G10, G11 | no action needed (documented) |
+| G12 notebook outputs with customer IDs | ✅ outputs cleared |
+| G13 missing documentation | ✅ DATA_DICTIONARY, README |
+
 ## Notes for downstream modules
 
 - 100 customers have no delivered order → RFM gives them the label **"No Qualifying Purchase"**; clustering should exclude them.

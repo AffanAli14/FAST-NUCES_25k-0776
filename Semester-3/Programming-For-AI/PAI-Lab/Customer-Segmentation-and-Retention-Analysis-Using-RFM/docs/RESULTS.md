@@ -1,7 +1,7 @@
-# Results — Clustering Comparison and Report
+# Results — Clustering, Product Interests and Report
 
-Owner: Abdur Rafay Ahmed · Branch `feature/rafay-clustering-reporting` · Generated on the seeded synthetic dataset (snapshot 2026-10-01).
-Reproduce: `python main.py` → option 7 (clustering) and 9 (report), or `python -m src.clustering` / `python -m src.reporting`. Outputs go to `outputs/clustering/` and `outputs/report/` (git-ignored).
+Clustering and report: Abdur Rafay Ahmed · Product interests (NLP): Affan Ali · Generated on the seeded synthetic dataset (snapshot 2026-10-01).
+Reproduce: `python main.py` → options 7 (clustering), 8 (product interests) and 9 (report), or `python -m src.clustering`, `python -m src.text_profiler`, `python -m src.reporting`. Outputs go to `outputs/clustering/`, `outputs/nlp/` and `outputs/report/` (git-ignored).
 
 ## 1. Method
 
@@ -62,7 +62,36 @@ ARI 0.528, NMI 0.608: the data-driven clusters largely rediscover the RFM segmen
 
 Chart: `outputs/report/segment_vs_cluster.png`.
 
-## 5. Report outputs (`outputs/report/`)
+## 5. Product interests per segment (NLP)
+
+### Method
+
+| Step | Choice | Why |
+|---|---|---|
+| Text | product names of every delivered order line, repeated by quantity | the only free text in the dataset |
+| Preprocessing | notebook 05 rules: lower-case, keep letters and digits ("a5", "6"), remove 7 stopwords, no stemming | keeps sizes and pack counts; stemming changed only 4 words |
+| Documents | **one per purchasing customer** (1,700) | every segment buys all 38 products, so one document per segment gives every term the same IDF and every segment the same top words |
+| Weighting | scikit-learn `TfidfVectorizer`, sublinear TF | words bought by almost everyone ("set", "bath") get a low weight |
+| Segment profile | mean TF-IDF of the segment's customers | |
+| Distinctive terms | share of a term in the segment's profile ÷ its share across all customers (lift > 1.005) | normalising to shares removes the effect of some segments simply buying more items |
+| Phrases | consecutive word pairs **within one product name** | pairs never span two products |
+
+**Validation.** The generator plants category preferences by age group (DATA_DICTIONARY, planted pattern 1). Running the same method on age groups recovers them: 18–24 → organizer, dotted notebook, gel pen (stationery); 25–34 → wireless charger, foam roller, water bottle (electronics / fitness); 45–54 → silk pillowcase, cutting board, chef knife; 55+ → silk pillowcase, down duvet, cotton sheet (bedding). This is tested in `tests/test_integration_text_profiles.py`.
+
+### Results
+
+| Segment | Buys more than other customers (lift) | Top category (% of units) |
+|---|---|---|
+| Champions | Dotted Notebook A5 (1.19), Spice Rack Set (1.16) | Kitchen 16.9% |
+| Loyal | Indoor Plant Pot (1.34), Turkish Bath Towel (1.29) | Home Decor 16.9% |
+| New | Weekly Planner (1.59), Scented Candle (1.57), Cast Iron Skillet (1.49) | Kitchen 18.9% |
+| At Risk | Bamboo Cutting Board (1.42), Silk Pillowcase (1.29), Linen Throw Pillow (1.26) | Kitchen 17.4% |
+| Inactive | LED Desk Lamp (1.35), Woven Wall Hanging (1.29), Cotton Sheet Set (1.26) | Kitchen 16.7% |
+| Needs Attention | Bamboo Bath Caddy (1.29), Minimal Wall Clock (1.27), Bluetooth Speaker (1.24) | Electronics 15.8% |
+
+The most-bought terms are almost the same for every segment ("set", "bath", "mat", "foam", "bamboo"), and category shares differ by only a few percentage points (`outputs/report/segment_category_mix.png`). **Product interests do not separate the RFM segments strongly**, because the generator links product preference to age, not to purchasing behaviour. The distinctive products are still useful as hooks for campaigns (e.g. win-back offers on kitchen and bedding items for At Risk customers, low-cost decor and planners for New customers), but they are modest tendencies, not defining traits.
+
+## 6. Report outputs (`outputs/report/`)
 
 | File | Content |
 |---|---|
@@ -72,18 +101,20 @@ Chart: `outputs/report/segment_vs_cluster.png`.
 | `monthly_revenue.png` | delivered net revenue per month, Oct 2024 – Sep 2026 |
 | `cluster_comparison.png` | silhouette and stability vs k for both models |
 | `segment_vs_cluster.png` | RFM segment × cluster heatmap |
-| `segment_summary.csv`, `monthly_revenue.csv`, `cluster_profiles.csv`, `model_comparison.csv` | tables behind the charts |
-| `report_summary.txt` | headline numbers, findings, clustering summary, suggested actions |
+| `segment_category_mix.png` | share of purchased units per category for each segment |
+| `segment_summary.csv`, `monthly_revenue.csv`, `cluster_profiles.csv`, `model_comparison.csv`, `segment_category_mix.csv`, `segment_distinctive_terms.csv` | tables behind the charts |
+| `report_summary.txt` | headline numbers, findings, clustering, product interests, suggested actions |
 
 Headline findings: Champions are 20.2% of customers but 58.7% of revenue; Inactive is the largest segment (27.5%); revenue grows over the period as the customer base grows (peak August 2026, 124,065), with a holiday jump in November 2025.
 
-## 6. Limitations
+## 7. Limitations
 
 - Synthetic data: the generator plants behaviour types but does not save them, so cluster accuracy against a ground truth cannot be measured. Results are descriptive, not evidence of any retention effect.
-- Only three features: clusters reflect purchasing behaviour only, not demographics, channel or products (the NLP profiles add product interest).
+- Clustering uses only three features: clusters reflect purchasing behaviour only, not demographics, channel or products.
 - K-Means assumes roughly spherical groups in the scaled space; overlapping segments (silhouette ≈ 0.4) are expected.
-- The selection rule's thresholds (k 3–8, stability ≥ 0.8) are documented choices and can be changed in `config/settings.json`.
+- Product text is short (38 names of 2–4 words); profiles describe purchasing themes, not sentiment (proposal scope).
+- The thresholds (k 3–8, stability ≥ 0.8, lift margin) are documented choices; the clustering ones can be changed in `config/settings.json`.
 
-## 7. Tests
+## 8. Tests
 
-`tests/test_clustering.py` (class design, recovery of planted groups, metrics, stability, selection rule, reproducibility, exports, CLI), `tests/test_reporting.py` (every chart and file, monthly totals, summary text, CLI reuse of clustering), `tests/test_integration_clustering_reporting.py` (real data: chosen model, cluster–segment alignment, full report).
+`tests/test_clustering.py` (class design, recovery of planted groups, metrics, stability, selection rule, reproducibility, exports, CLI), `tests/test_text_profiler.py` (preprocessing, planted interests, phrases, errors, CLI), `tests/test_reporting.py` (every chart and file, monthly totals, summary text, product-interest section, CLI reuse of cached results), `tests/test_integration_clustering_reporting.py` and `tests/test_integration_text_profiles.py` (real data: chosen model, cluster–segment alignment, age-group validation, segment profiles, full report and menu flow).

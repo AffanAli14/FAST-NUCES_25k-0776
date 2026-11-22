@@ -5,85 +5,83 @@ Legend: ✅ done · 🔄 in progress · ⏳ todo · ⛔ blocked · ❓ needs dec
 
 ## Phase status
 
-| Phase | Owner | Branch | Status |
-|---|---|---|---|
-| 1 Data pipeline | Affan | `feature/affan-data-ingestion` | ✅ core done — gaps open ([review](PHASE1_REVIEW.md)) |
-| 2 RFM engine | Osman | `rfm` | ✅ done · pushed to `origin/rfm` (`9a814c4`) — engine, spec, tests, notebook 03 |
-| 3 Clustering | Rafay | `feature/rafay-clustering-reporting` | ✅ done · pushed (`816063a`) — K-Means k=4 chosen ([RESULTS](RESULTS.md)) |
-| 4 NLP profiles | Affan | — | ⏳ unblocked — join verified by `test_nlp_input_join_is_complete` |
-| 5 Reporting | Rafay | `feature/rafay-clustering-reporting` | ✅ done · pushed (`816063a`) — 6 charts, CSVs, text summary |
-| 6 CLI + API | Osman | `rfm` | ✅ done · pushed to `origin/rfm` — menu with slots for 7–9, read-only API |
-| 7 Integration, docs, demo | team | `main` | ⏳ — follow [INTEGRATION_GUIDE.md](INTEGRATION_GUIDE.md) |
+All feature branches are merged into `main` (PRs #2–#5). Final fixes are on `final-testing-fixes`.
 
-## Osman — `rfm` branch tasks (complete)
-
-(IDs from [PROJECT_PLAN.md §7](PROJECT_PLAN.md))
-
-| ID | Task | Status |
+| Phase | Owner | Status |
 |---|---|---|
-| — | Verify Phase 1 | ✅ 2026-11-15 |
-| — | Project docs (CONTRIBUTING, PLAN, PROGRESS, PHASE1_REVIEW, RFM_SPEC) | ✅ 2026-11-15 |
-| O1 | Agree RFM spec | ✅ 2026-11-15 |
-| O2 | `RFMAnalyzer.calculate()` | ✅ 2026-11-15 |
-| O3 | `score()` + `assign_segments()` | ✅ 2026-11-15 — counts in RFM_SPEC §4 |
-| O4 | Export `outputs/rfm/*.csv` | ✅ 2026-11-15 |
-| O5 | RFM unit tests | ✅ 2026-11-15 — `tests/test_rfm_analysis.py`, `tests/test_config.py` |
-| O6 | Notebook 03 | ✅ 2026-11-15 — executes cleanly; committed without outputs |
-| O7 | Settings JSON | ✅ 2026-11-15 — `config/settings.json`, `src/config.py` |
-| O8 | CLI menu + `main.py` | ✅ 2026-11-15 — `src/cli.py`; plug-in hook in PLAN §5.1 |
-| O9 | Flask read-only API | ✅ 2026-11-15 — `src/api.py`, checked over real HTTP |
-| O10 | Integration tests | ✅ 2026-11-15 — `tests/test_integration.py`, `tests/test_module_contracts.py` |
-| O11 | Architecture, data dictionary, integration guide; push `rfm` | ✅ 2026-11-15 — pushed to `origin/rfm` (`9a814c4`) |
+| 1 Data pipeline | Affan | ✅ done — Phase 1 functions + `DataLoader` and customer cleaning (final fixes) |
+| 2 RFM engine | Osman | ✅ done — engine, spec, tests, notebook 03 |
+| 3 Clustering | Rafay | ✅ done — K-Means k=4 chosen ([RESULTS](RESULTS.md)) |
+| 4 NLP profiles | Affan | ✅ done — notebook 05 analysis + `src/text_profiler.py` per-segment profiles (final fixes) |
+| 5 Reporting | Rafay | ✅ done — 7 charts, CSVs, text summary incl. product interests |
+| 6 CLI + API | Osman | ✅ done — menu options 1–10, read-only API |
+| 7 Integration, testing, docs | Osman | ✅ merged by Affan; final testing and fixes on `final-testing-fixes` |
+| 8 Report and demo | team | ⏳ |
 
-Test suite at hand-off: **110 passed, 3 skipped** (the skips are teammates' modules not on this branch yet).
+Test suite on `final-testing-fixes`: **210 passed**, 0 skipped. All five notebooks run top to bottom.
 
-## Rafay — `feature/rafay-clustering-reporting` tasks (complete)
+## Final testing and fixes (`final-testing-fixes`, Osman)
 
-Branched from `rfm` (`9a814c4`). Work done for Rafay during his emergency, pushed via his account as agreed with the instructor — on `origin/feature/rafay-clustering-reporting` at `816063a` (2026-11-15).
+Full check of merged `main` (`f78a917`): 145 tests passed, notebooks, CLI, API and module scripts all worked. Gaps found and fixed:
 
-| Task | Status |
-|---|---|
-| `src/clustering.py` — `BaseSegmenter` → `KMeansSegmenter`, `AgglomerativeSegmenter`; comparison over k = 3–8; subsample stability; stability-aware selection; cluster profiles; segment × cluster table; menu option 7 | ✅ 2026-11-15 |
-| `src/reporting.py` — `ReportBuilder` (`plot`, `export_csv`, `write_summary`, `build`); 6 charts; menu option 9 | ✅ 2026-11-15 |
-| Evaluation tests — `tests/test_clustering.py`, `tests/test_reporting.py`, `tests/test_integration_clustering_reporting.py` | ✅ 2026-11-15 |
-| Results docs — [RESULTS.md](RESULTS.md) | ✅ 2026-11-15 |
+| # | Gap | Fix |
+|---|---|---|
+| F1 | NLP only analysed the 38 product names; no link to segments, no `src/` module, menu option 8 unavailable | `src/text_profiler.py`: `TextProfiler` (`preprocess`, `fit_transform`, `top_terms`, `distinctive_terms`) using notebook 05's preprocessing; one TF-IDF document per customer, profiles per segment; menu option 8; tests incl. recovery of the generator's planted age-group preferences |
+| F2 | Notebooks 01 and 02 committed with outputs showing ~120 customer IDs and names (G12) | Outputs cleared (code and text unchanged); 05 cleared as well |
+| F3 | Customer cleaning only in notebook 02; 36 city names like `"SEATTLE "` never cleaned (G2, G3) | `src/customer_cleaning.py` `clean_customers()` + tests |
+| F4 | No `DataLoader` class or data-quality tests (G4, G6) | `src/data_loader.py` `DataLoader` (`load`, `validate`, `clean`, `join`) wrapping the Phase 1 functions; schema, key and referential checks; tests |
+| F5 | Report did not include NLP results | Category-mix chart, CSVs and a product-interests section in `report_summary.txt` |
+| F6 | Cached clustering was not cleared when data was reloaded or RFM re-run (stale report possible) | CLI clears cached clustering and text profiles on reload / re-run; tested |
+| F7 | Notebook 05 only worked when started from `notebooks/`; notebook 04 missing | Path fixed; new notebook 04 (clustering and report walkthrough) |
+| F8 | README cloned the feature branch; no run / API / test instructions (G13) | README updated |
+| F9 | Generator `Pandas4Warning` (G8) | `day_of_week`; generated files byte-for-byte identical |
+| F10 | Docs described the pre-merge state | PROGRESS, PLAN, ARCHITECTURE, INTEGRATION_GUIDE, PHASE1_REVIEW, DATA_DICTIONARY, RESULTS, CONTRIBUTING updated |
 
-Test suite on this branch: **145 passed, 1 skipped** (the skip is Affan's text profiler).
+Not changed: the proposal `.docx` still says "8,816 order rows" (actual 8,786, G9); it is the submitted proposal, so it is left as submitted.
+
+## Completed work by owner
+
+**Osman (`rfm`):** RFM engine and spec, settings, menu CLI, read-only API, unit and integration tests, notebook 03, architecture / data dictionary / integration docs; final testing and fixes.
+
+**Rafay (`feature/rafay-clustering-reporting`, done for Rafay during his emergency as agreed with the instructor):** clustering comparison with stability-aware selection, report builder and charts, evaluation tests, RESULTS.md.
+
+**Affan (`feature/affan-data-ingestion`, `feature/affan-nlp`):** dataset generator, data ingestion and validation, notebooks 01, 02 and 05 (exploration, cleaning, NLP analysis), merge of all branches into `main`.
 
 ## Requests to other owners
 
 | # | To | Request | Status |
 |---|---|---|---|
-| R1 | Affan | Fill `.gitignore` (G1) | ✅ done on `rfm` by Osman (Step 0) |
-| R2 | Affan | Move customer cleaning + city fix into `src/` (G2, G3) | open |
-| R3 | Affan | `DataLoader` class + data-quality tests (G4, G6) | open |
-| R4 | team | Add `flask` and `pytest` to `requirements.txt` | ✅ done on `rfm`: flask 3.1.3, pytest 9.2.0 |
-| R5 | Affan | Correct order count (8,786) and repo URL in proposal/README (G9) | open |
-| R6 | Affan | Clear outputs of notebooks 01–02 before they reach `main` — they show customer IDs/names (G12) | open |
-| R7 | README owner | Add run/API/test sections and doc links; clone `main` instead of the feature branch (G13, text in INTEGRATION_GUIDE §7) | open |
-| R8 | Rafay | Implement `src/clustering.py`, `src/reporting.py` with `run_from_cli(context)`; evaluation tests | ✅ on `feature/rafay-clustering-reporting` |
-| R9 | Affan | Implement `src/text_profiler.py` with `run_from_cli(context)` | open |
+| R1 | Affan | Fill `.gitignore` (G1) | ✅ done on `rfm`; extended by Affan |
+| R2 | Affan | Move customer cleaning + city fix into `src/` (G2, G3) | ✅ F3 |
+| R3 | Affan | `DataLoader` class + data-quality tests (G4, G6) | ✅ F4 |
+| R4 | team | Add `flask` and `pytest` to `requirements.txt` | ✅ done on `rfm` |
+| R5 | Affan | Correct order count and repo URL in proposal/README (G9) | ✅ README; proposal left as submitted |
+| R6 | Affan | Clear outputs of notebooks 01–02 (G12) | ✅ F2 |
+| R7 | README owner | Run / API / test sections; clone `main` (G13) | ✅ F8 |
+| R8 | Rafay | Clustering and reporting modules with `run_from_cli(context)` | ✅ |
+| R9 | Affan | `src/text_profiler.py` with `run_from_cli(context)` | ✅ F1 |
 
 ## Open decisions
 
-| # | Question | Options | Decided |
-|---|---|---|---|
-| D1 | RFM scoring + segment rules | see [RFM_SPEC.md](RFM_SPEC.md) | ✅ agreed 2026-11-15 |
-| D2 | Commit the proposal docx to the repo? (contains names + roll numbers) | commit / keep local | ✅ commit (2026-11-15) |
-| D3 | How do branches get combined at the end? | each owner opens PR to `main` / leader merges | Rafay does integration; merge order in INTEGRATION_GUIDE §2 |
-| D4 | CLI plug-in hook `run_from_cli(context)` and module names (PLAN §5.1) | confirm / propose other | ✅ used by clustering + reporting; Affan to use for text profiler |
+| # | Question | Decided |
+|---|---|---|
+| D1 | RFM scoring + segment rules | ✅ agreed 2026-11-15 |
+| D2 | Commit the proposal docx | ✅ committed |
+| D3 | How branches are combined | ✅ PRs merged into `main` by Affan |
+| D4 | CLI plug-in hook `run_from_cli(context)` | ✅ used by clustering, text profiles, reporting, API |
+| D5 | Merge `final-testing-fixes` into `main` | ⏳ via pull request after team review |
 
 ## Log
 
-- **2026-11-15** — Both branches on GitHub: `rfm` (`9a814c4`, Osman's account) and `feature/rafay-clustering-reporting` (`816063a`, Rafay's account). Remaining: Affan's NLP module + Phase 1 gaps, then merge into `main` (INTEGRATION_GUIDE §2), report and demo.
-
-- **2026-11-15** — Rafay (`feature/rafay-clustering-reporting`): clustering comparison (K-Means vs Ward, k 3–8, silhouette + subsample stability → K-Means k=4, silhouette 0.395, ARI 0.98), report with 6 charts + CSVs + summary, evaluation and real-data tests, RESULTS.md. Settings gained a `clustering` section.
-
-- **2026-11-15** — Osman: Phase E — integration tests on the real generated dataset (Phase 1 → RFM → CLI batch → API, segment-count regression, clustering/NLP hand-off checks), module-contract tests for teammates' plug-ins. New docs: ARCHITECTURE, DATA_DICTIONARY, INTEGRATION_GUIDE. Dry-run merges into `main` are conflict-free. 110 passed, 3 skipped. `rfm` complete.
-- **2026-11-15** — Osman: Phase D — read-only Flask API on 127.0.0.1 (`/health`, `/summary`, `/segments`, `/segments/<name>/customers`, `/customers/<id>`); JSON errors; 503 until results exist; CLI fallback when Flask is missing. Menu option 10 live.
-- **2026-11-15** — Osman: Phase C — menu CLI (`python main.py`, `--batch`, `--settings`); slots 7–10 for plug-ins via `run_from_cli(context)`.
-- **2026-11-15** — Osman: Phase B — 61 unit tests on hand-checked fixtures; `label_segments()` extracted; notebook 03; pytest temp files kept on E.
-- **2026-11-15** — Osman: Phase A — `RFMAnalyzer`, `src/config.py`, `config/settings.json`. 7 segments all within 3–40%; totals reconcile; deterministic.
+- **2026-11-22** — Osman: final testing on merged `main` and fixes F1–F10 on `final-testing-fixes`. 210 tests passing; all notebooks run from `notebooks/` and from the project root; full menu flow (options 1–10) checked on the real dataset.
+- **≤ 2026-11-22** — Affan: notebooks 01–02 updated, notebook 05 NLP analysis, `.gitignore` rules; merged all branches into `main` (PRs #2–#5).
+- **2026-11-15** — Both branches on GitHub: `rfm` (Osman's account) and `feature/rafay-clustering-reporting` (Rafay's account).
+- **2026-11-15** — Rafay (`feature/rafay-clustering-reporting`): clustering comparison (K-Means vs Ward, k 3–8, silhouette + subsample stability → K-Means k=4, silhouette 0.395, ARI 0.98), report with 6 charts + CSVs + summary, evaluation and real-data tests, RESULTS.md.
+- **2026-11-15** — Osman: Phase E — integration tests on the real generated dataset, module-contract tests; ARCHITECTURE, DATA_DICTIONARY, INTEGRATION_GUIDE.
+- **2026-11-15** — Osman: Phase D — read-only Flask API on 127.0.0.1; menu option 10.
+- **2026-11-15** — Osman: Phase C — menu CLI (`python main.py`, `--batch`, `--settings`); plug-in slots via `run_from_cli(context)`.
+- **2026-11-15** — Osman: Phase B — unit tests on hand-checked fixtures; notebook 03.
+- **2026-11-15** — Osman: Phase A — `RFMAnalyzer`, settings; 7 segments, totals reconcile, deterministic.
 - **2026-11-15** — Osman: Step 0 — `.gitignore`, flask + pytest pinned, docs + proposal committed.
 - **2026-11-15** — Osman: created `rfm` from `eb18928`; verified Phase 1 (`(7784, 4)` reproduced).
 - **≤ 2026-11-14** — Affan: Phase 1 ingestion, validation, notebooks 01–02, generator overwrite guard, pinned requirements, README setup.

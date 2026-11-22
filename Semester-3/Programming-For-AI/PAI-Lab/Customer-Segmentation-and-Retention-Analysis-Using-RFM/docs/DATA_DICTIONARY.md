@@ -83,8 +83,8 @@ Contains **all statuses** (Delivered 16,083 / Returned 1,273 / Cancelled 771 lin
 | Normalise payment-method case, drop exact duplicate order rows | `clean_order_headers` (Phase 1) |
 | Only Delivered orders count; revenue = subtotal − discount_amount; shipping excluded | `prepare_rfm_orders` (Phase 1) |
 | Customers with no Delivered order → "No Qualifying Purchase" (100 customers) | `RFMAnalyzer` |
-| Gender → "Unknown", age → median, age_group from age, `age_was_missing` flag | notebook 02 only (gap G2) |
-| City case/whitespace fix | not implemented yet (gap G3) |
+| Gender → "Unknown", age → median, age_group from age, `age_was_missing` flag | `clean_customers` (`src/customer_cleaning.py`) |
+| City case/whitespace fix (26 spellings → 14 cities) | `clean_customers` |
 
 ## Patterns built into the generator
 
@@ -97,8 +97,8 @@ The generator plants these on purpose (comments in `make_rich_dataset.py`). They
 5. **Seasonality**: November–December peaks, Black Friday/Cyber Monday spike (×3.5), January–February dip, weekends +15%.
 6. Hidden behaviour mix (not in the files): one-time 619, loyal 342, at-risk 337, hibernating 297, champion 205.
 
-## Notes for teammates
+## Notes for analysis
 
-- **NLP (Affan):** only 38 product names (2–4 words each) → TF-IDF will be sparse. Aggregate names per segment as documents, and consider adding `category` as text (proposal risk 2: "fall back to simple token summaries").
-- **Clustering (Rafay):** R/F/M are heavily skewed (F median 2, max 28; M max 5,519) → `log1p` before scaling; exclude the 100 non-buyers.
-- **Reporting (Rafay):** use cleaned customers (G2, G3) for demographic charts, and orders, not the flat file, for revenue.
+- **NLP:** only 38 product names (2–4 words each). Every segment buys all of them, so one document per segment gives every term the same IDF; `src/text_profiler.py` therefore uses one document per customer and averages per segment (see RESULTS.md §5).
+- **Clustering:** R/F/M are heavily skewed (F median 2, max 28; M max 5,519) → `log1p` before scaling; exclude the 100 non-buyers.
+- **Reporting:** use `DataLoader.customers` (cleaned) for demographic charts, and orders, not the flat file, for revenue.
