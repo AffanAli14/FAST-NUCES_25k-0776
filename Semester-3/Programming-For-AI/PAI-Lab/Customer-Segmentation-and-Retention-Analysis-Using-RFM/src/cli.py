@@ -22,15 +22,14 @@ from dataclasses import dataclass
 import pandas as pd
 
 from src.config import load_settings
-from src.data_ingestion import load_project_data
-from src.data_validation import prepare_rfm_orders
+from src.data_loader import DataLoader
 from src.rfm_analysis import SEGMENT_ORDER, RFMAnalyzer
 
 # key -> (module, menu label, owner)
 OPTIONAL_STEPS = {
-    "clustering": ("src.clustering", "Clustering comparison (K-Means vs Agglomerative)", "Abdul Rafay"),
+    "clustering": ("src.clustering", "Clustering comparison (K-Means vs Agglomerative)", "Abdur Rafay Ahmed"),
     "text": ("src.text_profiler", "Product-interest profiles (TF-IDF)", "Affan Ali"),
-    "report": ("src.reporting", "Charts and report export", "Abdul Rafay"),
+    "report": ("src.reporting", "Charts and report export", "Abdur Rafay Ahmed"),
     "api": ("src.api", "Start local results API", "Muhammad Osman Abbasi"),
 }
 
@@ -48,6 +47,8 @@ class PipelineContext:
     rfm_orders: pd.DataFrame = None
     analyzer: RFMAnalyzer = None
     output: callable = print
+    loader: DataLoader = None     # cleaned customers, joined transactions
+    clustering_result: object = None   # cached by clustering, reused by the report
 
     @property
     def customer_rfm(self):
@@ -115,27 +116,27 @@ class RFMCli:
 
     def load_data(self):
         ctx = self.context
-        raw_folder = ctx.settings["paths"]["raw_data"]
-        if not raw_folder.is_dir():
-            raise FileNotFoundError(
-                f"Raw data folder not found: {raw_folder} "
-                "(run scripts/make_rich_dataset.py from the project root first)"
-            )
-        ctx.data = load_project_data(raw_folder)
-        ctx.rfm_orders = prepare_rfm_orders(
-            ctx.data["orders"], ctx.data["customers"],
-            snapshot_date=ctx.settings["snapshot_date"],
-        )
-        ctx.analyzer = None  # data changed: previous RFM results are stale
+        loader = DataLoader(ctx.settings["paths"]["raw_data"],
+                            snapshot_date=ctx.settings["snapshot_date"]).run()
+        ctx.loader = loader
+        ctx.data = loader.tables
+        ctx.rfm_orders = loader.rfm_orders
+        ctx.analyzer = None           # data changed: previous results are stale
+        ctx.clustering_result = None
         self._out("Data loaded and validated:")
         for name, table in ctx.data.items():
             self._out(f"  {name:<12} {len(table):>6} raw rows")
+        self._out(f"  duplicate order rows removed: {loader.report['duplicate_order_rows_removed']}")
+        fixes = loader.report["customer_cleaning"]
+        self._out(f"  customers cleaned: {fixes['cities_fixed']} city names, "
+                  f"{fixes['genders_filled']} genders, {fixes['ages_filled']} ages filled")
         self._out(f"  qualifying (delivered) orders: {len(ctx.rfm_orders)}")
 
     def run_rfm(self):
         ctx = self.context
         self._ensure_data()
         ctx.analyzer = RFMAnalyzer.from_settings(ctx.settings)
+        ctx.clustering_result = None  # clusters were built on the previous RFM run
         result = ctx.analyzer.run(ctx.rfm_orders, ctx.data["customers"])
         buyers = int((result["frequency"] > 0).sum())
         self._out(

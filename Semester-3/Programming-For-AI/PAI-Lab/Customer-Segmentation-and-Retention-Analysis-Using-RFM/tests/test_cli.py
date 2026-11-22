@@ -171,3 +171,22 @@ def test_batch_mode(tiny_project, capsys):
 def test_main_with_missing_settings_returns_1(tmp_path, capsys):
     assert cli.main(["--settings", str(tmp_path / "missing.json"), "--batch"]) == 1
     assert "Settings file not found" in capsys.readouterr().err
+
+
+def test_load_reports_cleaning_and_exposes_loader(tiny_project):
+    text, app = run_menu(tiny_project, "1", "0")
+    assert "duplicate order rows removed: 1" in text
+    assert "customers cleaned: 1 city names, 1 genders, 1 ages filled" in text
+    assert app.context.loader.transactions is not None
+    assert app.context.data["customers"].loc[2, "city"] == "DUBAI "     # raw contract kept
+
+
+@pytest.mark.parametrize("step", ["1", "2"])
+def test_reload_or_rerun_clears_cached_clustering(tiny_project, step):
+    answers = iter([step, "0"])
+    app = cli.RFMCli(load_settings(tiny_project), input_func=lambda _="": next(answers),
+                     output=lambda *_: None)
+    app.run_rfm()
+    app.context.clustering_result = object()     # pretend option 7 ran
+    app.run()
+    assert app.context.clustering_result is None
