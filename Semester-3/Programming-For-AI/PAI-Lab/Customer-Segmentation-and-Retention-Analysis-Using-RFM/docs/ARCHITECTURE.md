@@ -3,7 +3,7 @@
 How the project is put together: folders, modules, data flow, contracts between owners, configuration, error handling and tests.
 Scope and ownership: [PROJECT_PLAN.md](PROJECT_PLAN.md) · Column meanings: [DATA_DICTIONARY.md](DATA_DICTIONARY.md) · Merging branches: [INTEGRATION_GUIDE.md](INTEGRATION_GUIDE.md).
 
-Status legend: ✅ on `rfm` · 🅰 on Affan's branch (also contained in `rfm`) · ⏳ planned, owner's branch.
+Status legend: ✅ on `rfm` · 🅰 on Affan's branch (also contained in `rfm`) · 🅡 on `feature/rafay-clustering-reporting` (built on `rfm`) · ⏳ planned, owner's branch.
 
 ## 1. Folder structure
 
@@ -19,9 +19,9 @@ Customer-Segmentation-and-Retention-Analysis-Using-RFM/      <- project root; ru
 │   ├── rfm_analysis.py           ✅ RFMAnalyzer, label_segments(), build_rfm()
 │   ├── cli.py                    ✅ RFMCli, PipelineContext, run_batch(), main()
 │   ├── api.py                    ✅ create_app(), ResultsStore, serve(), run_from_cli()
-│   ├── clustering.py             ⏳ Rafay — BaseSegmenter, KMeansSegmenter, AgglomerativeSegmenter
+│   ├── clustering.py             🅡 BaseSegmenter → KMeansSegmenter, AgglomerativeSegmenter; run_clustering()
 │   ├── text_profiler.py          ⏳ Affan — TextProfiler
-│   └── reporting.py              ⏳ Rafay — ReportBuilder
+│   └── reporting.py              🅡 ReportBuilder: plot(), export_csv(), write_summary()
 ├── notebooks/
 │   ├── 01_data_exploration.ipynb 🅰
 │   ├── 02_data_quality.ipynb     🅰
@@ -29,7 +29,7 @@ Customer-Segmentation-and-Retention-Analysis-Using-RFM/      <- project root; ru
 ├── tests/                        ✅ pytest (see §8)
 ├── docs/                         ✅ this documentation + proposal .docx
 ├── data/        (git-ignored)    raw/*.csv, processed/hearth_co_sales_flat.csv
-├── outputs/     (git-ignored)    rfm/customer_rfm.csv, rfm/segment_summary.csv, later clustering/, nlp/, report/
+├── outputs/     (git-ignored)    rfm/, clustering/, report/ (later nlp/)
 ├── requirements.txt              pinned: numpy, pandas, matplotlib, scikit-learn, seaborn, jupyter, ipykernel, requests, flask, pytest
 ├── pytest.ini                    ✅ test paths, temp dir inside project, `integration` marker
 ├── CONTRIBUTING.md               ✅ rules for contributors
@@ -50,7 +50,7 @@ Customer-Segmentation-and-Retention-Analysis-Using-RFM/      <- project root; ru
                                                                               │                     │
                         ┌─────────────────────────────────────────────────────┤                     │
                         ▼                         ▼                           ▼                     ▼
-              ⏳ clustering (Rafay)     ⏳ text_profiler (Affan)     ⏳ reporting (Rafay)     ✅ api.py (read-only)
+              🅡 clustering (Rafay)     ⏳ text_profiler (Affan)     🅡 reporting (Rafay)     ✅ api.py (read-only)
               log1p+scale R/F/M          TF-IDF of product names     charts, CSV, TXT         serves the CSVs
                         └──────────── all reachable from the menu in cli.py ───────────────────────┘
 ```
@@ -176,11 +176,11 @@ Teammates may add their own sections (e.g. `"clustering": {...}`); `load_setting
 |---|---|---|
 | 01–03 | control flow, data structures | `cli.py` menu loop, dict dispatch, rule tables |
 | 04 | functions, lambda, map/filter | `SEGMENT_RULES` lambdas, `label_segments`, `_rank_to_score` |
-| 05 | classes, encapsulation, polymorphism | `RFMAnalyzer` (private state, read-only property), `RFMCli`, `PipelineContext`, `ResultsStore`; polymorphic plug-ins via `run_from_cli` (segmenter inheritance: Rafay) |
+| 05 | classes, encapsulation, polymorphism | `RFMAnalyzer` (private state, read-only property), `RFMCli`, `PipelineContext`, `ResultsStore`; polymorphic plug-ins via `run_from_cli`; 🅡 abstract `BaseSegmenter` with two subclasses |
 | 06 | files, JSON, exceptions, web API | CSV in/out, `settings.json`, custom error paths, Flask API |
 | 07 | NumPy vectorisation | `np.searchsorted` F bands, `np.ceil` quintiles, `np.select` segments |
 | 08 | Pandas | groupby/merge/reindex in RFM and summary |
-| 09 | Matplotlib/Seaborn | Rafay (reporting) |
-| 10–11 | ML model comparison | Rafay (clustering) |
+| 09 | Matplotlib/Seaborn | 🅡 `reporting.py`: 6 charts |
+| 10–11 | ML model comparison | 🅡 `clustering.py`: K-Means vs Ward, silhouette + stability — [RESULTS.md](RESULTS.md) |
 | 12 | NLP (TF-IDF) | Affan (text profiler) |
 | 14 | documentation, modularity, tests, ethics | `docs/`, 110+ tests, seeds, data kept out of Git |
