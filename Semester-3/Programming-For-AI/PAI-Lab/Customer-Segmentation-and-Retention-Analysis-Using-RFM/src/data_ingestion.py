@@ -3,12 +3,12 @@ import pandas as pd
 
 def load_customers(path_file) :
     path = Path(path_file)
-    
+
     if not path.is_file():
         raise FileNotFoundError(f"Customer dataset not found {path}")
-    
+
     customers = pd.read_csv(path)
-    
+
     return customers
 
 def load_project_data(data_folder):

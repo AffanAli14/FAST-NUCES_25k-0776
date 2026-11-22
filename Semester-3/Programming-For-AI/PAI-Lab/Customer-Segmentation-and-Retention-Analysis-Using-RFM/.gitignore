@@ -17,5 +17,5 @@ data/raw/*
 data/processed/*
 !data/processed/.gitkeep
 
-# Environment variables and secrets 
+# Environment variables and secrets
 .env
