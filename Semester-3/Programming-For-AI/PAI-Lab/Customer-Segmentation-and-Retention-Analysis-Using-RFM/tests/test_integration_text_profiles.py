@@ -49,3 +49,22 @@ def test_segment_profiles_on_real_data(loader, batch_outputs):  # noqa: F811
     names = [clean_text(n) for n in loader.tables["products"]["product_name"]]
     for phrase in result.phrases["term"]:                      # never across two products
         assert any(phrase in name for name in names), phrase
+
+
+def test_full_menu_flow_on_real_data(generated):  # noqa: F811
+    """Options 1, 2, 7, 8, 9 in sequence, like a user; the report reuses cached results."""
+    from tests.test_cli import run_menu
+
+    settings_path, settings = generated
+    text, app = run_menu(settings_path, "1", "2", "7", "8", "9", "0")
+    assert "Error" not in text and "not available" not in text.split("Choose an option:", 1)[1]
+    assert "Best model: K-Means with k=4" in text
+    assert "Product interests per segment" in text
+    assert "Running clustering for the report" not in text          # reused from option 7
+    assert "Building product-interest profiles" not in text         # reused from option 8
+
+    report = settings["paths"]["rfm_output"].parent / "report"
+    assert len(list(report.glob("*.png"))) == 7
+    summary = (report / "report_summary.txt").read_text(encoding="utf-8")
+    for section in ("SEGMENTS", "CLUSTERING", "PRODUCT INTERESTS", "SUGGESTED ACTIONS"):
+        assert section in summary

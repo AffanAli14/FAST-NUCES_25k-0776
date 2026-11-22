@@ -161,8 +161,8 @@ def category_mix(transactions, customer_rfm):
 @dataclass
 class TextProfileResult:
     top_terms: pd.DataFrame        # segment, rank, term, tfidf  (what each group buys most)
-    distinctive: pd.DataFrame      # segment, rank, term, lift   (what it buys more than others)
-    phrases: pd.DataFrame          # segment, rank, term, lift   (two-word phrases)
+    distinctive: pd.DataFrame      # segment, rank, term, lift, product (bought more than others)
+    phrases: pd.DataFrame          # segment, rank, term, lift, product (two-word phrases)
     category_mix: pd.DataFrame = None   # segment x category, % of units
 
 
@@ -174,8 +174,19 @@ def profile_groups(transactions, labels, top_n=5, exclude=(NO_PURCHASE,)):
     phrases = TextProfiler(phrases=True)
     phrases.build_documents(transactions, labels, exclude)
     phrases.fit_transform()
-    return TextProfileResult(words.top_terms(top_n), words.distinctive_terms(top_n),
-                             phrases.distinctive_terms(top_n))
+    products = transactions["product_name"].drop_duplicates().sort_values()
+    return TextProfileResult(words.top_terms(top_n),
+                             _with_products(words.distinctive_terms(top_n), products, words),
+                             _with_products(phrases.distinctive_terms(top_n), products, words))
+
+
+def _with_products(table, product_names, profiler):
+    """Add the product a term comes from; empty when the term is in several products."""
+    def product_for(term):
+        matches = [name for name in product_names
+                   if f" {term} " in f" {' '.join(profiler.preprocess(name))} "]
+        return matches[0] if len(matches) == 1 else None
+    return table.assign(product=table["term"].map(product_for))
 
 
 def profile_segments(transactions, customer_rfm, top_n=5):

@@ -49,6 +49,7 @@ class PipelineContext:
     output: callable = print
     loader: DataLoader = None     # cleaned customers, joined transactions
     clustering_result: object = None   # cached by clustering, reused by the report
+    text_profile_result: object = None # cached by text profiles, reused by the report
 
     @property
     def customer_rfm(self):
@@ -123,6 +124,7 @@ class RFMCli:
         ctx.rfm_orders = loader.rfm_orders
         ctx.analyzer = None           # data changed: previous results are stale
         ctx.clustering_result = None
+        ctx.text_profile_result = None
         self._out("Data loaded and validated:")
         for name, table in ctx.data.items():
             self._out(f"  {name:<12} {len(table):>6} raw rows")
@@ -136,7 +138,8 @@ class RFMCli:
         ctx = self.context
         self._ensure_data()
         ctx.analyzer = RFMAnalyzer.from_settings(ctx.settings)
-        ctx.clustering_result = None  # clusters were built on the previous RFM run
+        ctx.clustering_result = None  # built on the previous RFM run
+        ctx.text_profile_result = None
         result = ctx.analyzer.run(ctx.rfm_orders, ctx.data["customers"])
         buyers = int((result["frequency"] > 0).sum())
         self._out(

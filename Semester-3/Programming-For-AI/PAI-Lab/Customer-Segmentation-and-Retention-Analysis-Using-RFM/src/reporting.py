@@ -1,7 +1,7 @@
 """Charts, CSV exports and a text summary of the analysis.
 
 Owner: Abdur Rafay Ahmed. Proposal §3.1: ReportBuilder with plot(),
-export_csv() and write_summary(), composing RFM, clustering (and later NLP)
+export_csv() and write_summary(), composing RFM, clustering and NLP
 results into outputs/report/.
 
 Uses Matplotlib's object-oriented API (no pyplot), so it works headless
@@ -81,7 +81,7 @@ class ReportBuilder:
     """Builds charts, CSVs and a text summary from the analysis results."""
 
     def __init__(self, customer_rfm, segment_summary, rfm_orders, output_dir,
-                 clustering=None, snapshot_date="2026-10-01"):
+                 clustering=None, snapshot_date="2026-10-01", text_profile=None):
         required = {"customer_id", "recency_days", "frequency", "monetary", "segment"}
         missing = required - set(customer_rfm.columns)
         if missing:
@@ -91,6 +91,7 @@ class ReportBuilder:
         self.rfm_orders = rfm_orders
         self.output_dir = Path(output_dir)
         self.clustering = clustering
+        self.text_profile = text_profile    # src.text_profiler.TextProfileResult (optional)
         self.snapshot_date = snapshot_date
         self.written = {}
 
@@ -108,6 +109,8 @@ class ReportBuilder:
         if self.clustering is not None:
             charts["cluster_comparison"] = self._cluster_comparison
             charts["segment_vs_cluster"] = self._segment_vs_cluster
+        if self.text_profile is not None:
+            charts["segment_category_mix"] = self._segment_category_mix
 
         paths = {}
         for name, draw in charts.items():
@@ -264,6 +267,28 @@ class ReportBuilder:
                "Clusters numbered from highest to lowest average spend")
         return fig
 
+    def _segment_category_mix(self):
+        table = self.text_profile.category_mix
+        fig, (ax,) = _figure(7.5, 4)
+        ax.grid(False)
+        ax.spines["bottom"].set_visible(False)
+        cmap = LinearSegmentedColormap.from_list("seq_blue", SEQUENTIAL)
+        values = table.to_numpy()
+        image = ax.imshow(values, cmap=cmap, aspect="auto")
+        ax.set_xticks(range(table.shape[1]), table.columns, fontsize=8, color=TEXT)
+        ax.set_yticks(range(table.shape[0]), table.index, fontsize=8, color=TEXT)
+        threshold = values.min() + (values.max() - values.min()) * 0.6
+        for (i, j), value in np.ndenumerate(values):
+            ax.text(j, i, f"{value:.1f}", ha="center", va="center", fontsize=8,
+                    color=SURFACE if value > threshold else TEXT)
+        colorbar = fig.colorbar(image, ax=ax, shrink=0.8)
+        colorbar.outline.set_visible(False)
+        colorbar.ax.tick_params(labelsize=7, colors=TEXT_SECONDARY)
+        colorbar.set_label("% of units bought", fontsize=8, color=TEXT_SECONDARY)
+        _title(ax, "Category mix by RFM segment",
+               "Share of purchased units per category; each row sums to 100%")
+        return fig
+
     # ----------------------------------------------------------- export_csv
 
     def export_csv(self):
@@ -276,6 +301,9 @@ class ReportBuilder:
         if self.clustering is not None:
             tables["cluster_profiles"] = self.clustering.profiles
             tables["model_comparison"] = self.clustering.comparison
+        if self.text_profile is not None:
+            tables["segment_category_mix"] = self.text_profile.category_mix.reset_index()
+            tables["segment_distinctive_terms"] = self.text_profile.distinctive
         paths = {}
         for name, table in tables.items():
             path = self.output_dir / f"{name}.csv"
@@ -342,6 +370,18 @@ class ReportBuilder:
                              f"({row.dominant_segment_pct:.0f}% of the cluster)")
                 lines.append(text)
 
+        if self.text_profile is not None:
+            lines += ["", "PRODUCT INTERESTS (TF-IDF on product names)", "-" * 56]
+            distinct = self.text_profile.distinctive
+            mix = self.text_profile.category_mix
+            for segment in mix.index:
+                products = (distinct.loc[distinct["segment"] == segment, "product"]
+                            .dropna().drop_duplicates().head(3))
+                top_category = mix.loc[segment].idxmax()
+                lines.append(f"- {segment}: buys more {', '.join(products) or '-'} than "
+                             f"other customers; top category {top_category} "
+                             f"({mix.loc[segment, top_category]:.1f}% of units)")
+
         lines += ["", "SUGGESTED ACTIONS", "-" * 56]
         for segment in SEGMENT_ORDER:
             if segment in summary.index:
@@ -349,8 +389,9 @@ class ReportBuilder:
 
         lines += [
             "",
-            "NOTE: synthetic academic dataset. Segments and clusters are descriptive;",
-            "they do not demonstrate any real-world retention or sales effect.",
+            "NOTE: synthetic academic dataset. Segments, clusters and product interests",
+            "are descriptive; they do not demonstrate any real-world retention or sales",
+            "effect.",
         ]
         path = self.output_dir / "report_summary.txt"
         path.write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -375,8 +416,9 @@ def output_dir(settings):
 
 
 def run_from_cli(context):
-    """Menu option 9. Reuses clustering from option 7, or runs it now."""
+    """Menu option 9. Reuses clustering (option 7) and text profiles (option 8), or runs them."""
     from src.clustering import run_clustering
+    from src.text_profiler import profile_segments, transactions_from_context
 
     clustering = getattr(context, "clustering_result", None)
     if clustering is None:
@@ -384,10 +426,16 @@ def run_from_cli(context):
         clustering = run_clustering(context.customer_rfm, context.settings)
         context.clustering_result = clustering
 
+    text_profile = getattr(context, "text_profile_result", None)
+    if text_profile is None:
+        context.output("Building product-interest profiles for the report...")
+        text_profile = profile_segments(transactions_from_context(context), context.customer_rfm)
+        context.text_profile_result = text_profile
+
     builder = ReportBuilder(
         context.customer_rfm, context.analyzer.summary(), context.rfm_orders,
         output_dir(context.settings), clustering=clustering,
-        snapshot_date=context.settings["snapshot_date"],
+        snapshot_date=context.settings["snapshot_date"], text_profile=text_profile,
     )
     written = builder.build()
     context.output(f"Report written to {builder.output_dir}:")

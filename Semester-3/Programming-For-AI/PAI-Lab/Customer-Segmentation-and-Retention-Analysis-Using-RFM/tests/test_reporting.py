@@ -7,7 +7,17 @@ import pytest
 from src import reporting
 from src.clustering import run_clustering
 from src.reporting import ReportBuilder, monthly_revenue
+from src.text_profiler import profile_segments
 from tests.helpers_synthetic import synthetic_analysis
+
+PRODUCTS = [("Yoga Mat", "Fitness"), ("Silk Pillowcase", "Bedding"), ("Ceramic Coffee Mug", "Kitchen")]
+
+
+def synthetic_transactions(orders):
+    """One order line per synthetic order; product depends on the customer number."""
+    picks = [PRODUCTS[int(cid[1:]) % 3] for cid in orders["customer_id"]]
+    return orders[["order_id", "customer_id"]].assign(
+        product_name=[p[0] for p in picks], category=[p[1] for p in picks], quantity=1)
 
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 SETTINGS = {"random_state": 42, "clustering": {"k_range": [2, 4], "stability_runs": 3}}
@@ -19,10 +29,17 @@ def analysis():
     return analyzer, customer_rfm, orders, run_clustering(customer_rfm, SETTINGS)
 
 
-def builder(analysis, folder, with_clustering=True):
+@pytest.fixture(scope="module")
+def text_profile(analysis):
+    _, customer_rfm, orders, _ = analysis
+    return profile_segments(synthetic_transactions(orders), customer_rfm)
+
+
+def builder(analysis, folder, with_clustering=True, text_profile=None):
     analyzer, customer_rfm, orders, result = analysis
     return ReportBuilder(customer_rfm, analyzer.summary(), orders, folder,
-                         clustering=result if with_clustering else None)
+                         clustering=result if with_clustering else None,
+                         text_profile=text_profile)
 
 
 def test_monthly_revenue_by_hand():
@@ -85,19 +102,38 @@ def test_missing_columns_raise(analysis, tmp_path):
         ReportBuilder(customer_rfm.drop(columns="segment"), analyzer.summary(), orders, tmp_path)
 
 
+def test_text_profile_adds_chart_tables_and_summary(analysis, text_profile, tmp_path):
+    written = builder(analysis, tmp_path, text_profile=text_profile).build()
+    assert {"segment_category_mix.png", "segment_category_mix.csv",
+            "segment_distinctive_terms.csv"} <= set(written)
+    assert written["segment_category_mix.png"].read_bytes()[:8] == PNG_SIGNATURE
+    text = written["report_summary.txt"].read_text(encoding="utf-8")
+    assert "PRODUCT INTERESTS" in text
+    assert "than other customers; top category" in text
+
+
+def test_report_without_text_profile_is_unchanged(analysis, tmp_path):
+    written = builder(analysis, tmp_path).build()
+    assert not any("category_mix" in name for name in written)
+    assert "PRODUCT INTERESTS" not in written["report_summary.txt"].read_text(encoding="utf-8")
+
+
 def test_run_from_cli_runs_clustering_when_needed(analysis, tmp_path):
     analyzer, customer_rfm, orders, _ = analysis
     printed = []
     context = types.SimpleNamespace(
+        loader=types.SimpleNamespace(transactions=synthetic_transactions(orders)),
         customer_rfm=customer_rfm, analyzer=analyzer, rfm_orders=orders,
         settings={**SETTINGS, "snapshot_date": "2026-10-01",
                   "paths": {"rfm_output": tmp_path / "outputs" / "rfm"}},
         output=printed.append)
     reporting.run_from_cli(context)
     assert "Running clustering for the report..." in printed
-    assert context.clustering_result is not None
+    assert "Building product-interest profiles for the report..." in printed
+    assert context.clustering_result is not None and context.text_profile_result is not None
     assert (tmp_path / "outputs" / "report" / "report_summary.txt").is_file()
 
     printed.clear()
     reporting.run_from_cli(context)                    # second time reuses the result
     assert "Running clustering for the report..." not in printed
+    assert "Building product-interest profiles for the report..." not in printed
