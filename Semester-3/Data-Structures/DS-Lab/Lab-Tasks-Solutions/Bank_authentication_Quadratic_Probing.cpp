@@ -50,7 +50,7 @@ bool key_removal(int authentication_code) {
 
 void key_search(int authentication_code) {
     int found = iskey_available(authentication_code);
-    cout << "Searching... " << authentication_code << "\n" << authentication_code << (found == -1 ? "Transaction not available in the system" : "Transaction available in the system") << "\n";
+    cout << "Searching... " << authentication_code << "\n" << authentication_code << (found == -1 ? " Transaction not available in the system" : " Transaction available in the system") << "\n";
 }
 
 int main() {
